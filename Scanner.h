@@ -31,7 +31,7 @@ class Token {
     int line;
 public:
     Token(TokenType _type, const std::string& _lexeme, int _line):type(_type), lexeme(_lexeme), line(_line){}
-    std::string& getLexeme() {return lexeme;}
+    const std::string& getLexeme() const{return lexeme;}
     TokenType getType() const{return type;}
 };
 
@@ -42,45 +42,136 @@ class Scanner {
     int current = 0;
     int line = 1;
     std::vector<Token> tokens;
-    void addToken(Token t) {
-        tokens.push_back(t);
+    //Add token to recognized tokens list
+    void addToken(TokenType _type, const std::string& _lexeme) {
+        tokens.push_back(Token(_type, _lexeme, line));
     }
+    //Check the end of file
     bool isEnd() const {
         return current >= text.size();
     }
-    void scanToken() {
+    //Ignore spaces and increments line number
+    void ignoreSpaces() {
         while (isspace(peek())) {
             if (peek() == '\n') line++;
             advance();
         }
+        start = current;
+    }
+
+    void parseString() {
+        std::string temp ;//store the string without escaping chars
+        advance();
+        while (peek() != '"' && !isEnd()) {
+            if (peek() == '\\'){
+                advance();
+                //insert the escaped character
+                if (peek() == '"' || peek() == '\\' || peek() == '/') {
+                    temp.push_back(peek());
+                }
+                //we ignore whitespaces for the moment (we will treat them differently later)
+                else if (peek() != 'b' && peek() != 't' && peek() != 'n' && peek() != 'r' && peek() != 'f') {
+                    error();
+                    return;
+                }
+            }
+            else {
+                temp.push_back(peek());
+            }
+            advance();
+        }
+        if (isEnd()) {
+            error();
+            return;
+        }
+        addToken(STRING, temp);
+        advance(); //jump the "
+    }
+
+    void parseNum() {
+            std::string num;
+
+            // optional minus
+            if (peek() == '-') {
+                num.push_back(peek());
+                advance();
+            }
+
+            // integer part
+            if (!isEnd() && peek() == '0') {
+                num.push_back('0');
+                advance();
+            } else {
+                if (isEnd() || !isdigit(peek())) { error(); return; }
+                while (!isEnd() && isdigit(peek())) {
+                    num.push_back(peek());
+                    advance();
+                }
+            }
+
+            // fraction part
+            if (!isEnd() && peek() == '.') {
+                num.push_back('.');
+                advance();
+                if (isEnd() || !isdigit(peek())) { error(); return; }
+                while (!isEnd() && isdigit(peek())) {
+                    num.push_back(peek());
+                    advance();
+                }
+            }
+
+            // exponent part
+            if (!isEnd() && (peek() == 'e' || peek() == 'E')) {
+                num.push_back(peek());
+                advance();
+                if (!isEnd() && (peek() == '+' || peek() == '-')) {
+                    num.push_back(peek());
+                    advance();
+                }
+                if (isEnd() || !isdigit(peek())) { error(); return; }
+                while (!isEnd() && isdigit(peek())) {
+                    num.push_back(peek());
+                    advance();
+                }
+            }
+
+            addToken(NUMBER, num);
+    }
+
+    //Check if a keyword(true,false,null) has reached its end
+    bool endsKeyword(const std::string& keyword) const{
+        return ( (current + keyword.length() >= text.size()) || ( text[current + keyword.length()]==',' || text[current + keyword.length()]==']' || text[current + keyword.length()]=='}' || isspace(text[current + keyword.length()])) );
+    }
+    void scanToken() {
+        ignoreSpaces();
         switch (peek()) {
             case '{' :
-                tokens.push_back(Token(LEFT_BRACE, "{", line));
+                addToken(LEFT_BRACE, "{");
                 advance();
                 break;
             case '}' :
-                tokens.push_back(Token(RIGHT_BRACE, "}", line));
+                addToken(RIGHT_BRACE, "}");
                 advance();
                 break;
             case '[' :
-                tokens.push_back(Token(LEFT_BRACKET, "[", line));
+                addToken(LEFT_BRACKET, "[");
                 advance();
                 break;
             case ']' :
-                tokens.push_back(Token(RIGHT_BRACKET, "]", line));
+                addToken(RIGHT_BRACKET, "]");
                 advance();
                 break;
             case ',' :
-                tokens.push_back(Token(COMMA, ",", line));
+                addToken(COMMA, ",");
                 advance();
                 break;
             case ':' :
-                tokens.push_back(Token(COLON, ":", line));
+                addToken(COLON, ":");
                 advance();
                 break;
             case 't':
-                if (text.compare(start, 4, "true") == 0) {
-                    tokens.push_back(Token(TRUE, "true", line));
+                if ( (text.compare(start, 4, "true") == 0) && endsKeyword("true") ) {
+                    addToken(TRUE, "true");
                     advance(4);
                 }else {
                     error();
@@ -88,8 +179,8 @@ class Scanner {
                 }
                 break;
             case 'f':
-                if (text.compare(start, 5, "false") == 0) {
-                    tokens.push_back(Token(FALSE, "false", line));
+                if ( (text.compare(start, 5, "false") == 0) && endsKeyword("false") ) {
+                    addToken(FALSE, "false");
                     advance(5);
                 }else {
                     error();
@@ -97,8 +188,8 @@ class Scanner {
                 }
                 break;
             case 'n':
-                if (text.compare(start, 4, "null") == 0) {
-                    tokens.push_back(Token(NIL, "null", line));
+                if ((text.compare(start, 4, "null") == 0) && endsKeyword("null") ) {
+                    addToken(NIL, "null");
                     advance(4);
                 }else {
                     error();
@@ -106,98 +197,25 @@ class Scanner {
                 }
                 break;
             //The token is a number
-            case '-':
-            case '0':
-            case '1':
-            case '2':
-            case '3':
-            case '4':
-            case '5':
-            case '6':
-            case '7':
-            case '8':
-            case '9': {
-                std::string num;
-
-                // optional minus
-                if (peek() == '-') {
-                    num.push_back(peek());
-                    advance();
-                }
-
-                // integer part
-                if (!isEnd() && peek() == '0') {
-                    num.push_back('0');
-                    advance();
-                } else {
-                    if (isEnd() || !isdigit(peek())) { error(); break; }
-                    while (!isEnd() && isdigit(peek())) {
-                        num.push_back(peek());
-                        advance();
-                    }
-                }
-
-                // fraction part
-                if (!isEnd() && peek() == '.') {
-                    num.push_back('.');
-                    advance();
-                    if (isEnd() || !isdigit(peek())) { error(); break; }
-                    while (!isEnd() && isdigit(peek())) {
-                        num.push_back(peek());
-                        advance();
-                    }
-                }
-
-                // exponent part
-                if (!isEnd() && (peek() == 'e' || peek() == 'E')) {
-                    num.push_back(peek());
-                    advance();
-                    if (!isEnd() && (peek() == '+' || peek() == '-')) {
-                        num.push_back(peek());
-                        advance();
-                    }
-                    if (isEnd() || !isdigit(peek())) { error(); break; }
-                    while (!isEnd() && isdigit(peek())) {
-                        num.push_back(peek());
-                        advance();
-                    }
-                }
-
-                tokens.push_back(Token(NUMBER, num, line));
+            case '-': case '0': case '1':case '2':case '3': case '4':
+            case '5': case '6': case '7': case '8':case '9':
+                parseNum();
                 break;
-            }
             //The token is a string
-            case '"':
-                std::string temp ;//store the string without escaping chars
+            case '\"':
+                parseString();
+                break;
+            default:
+                //unrecognized token
+                error();
                 advance();
-                while (peek() != '"') {
-                    if (peek() == '\\'){
-                        advance();
-                        //insert the escaped character
-                        if (peek() == '"' || peek() == '\\' || peek() == '/') {
-                            temp.push_back(peek());
-                        }
-                        //we ignore whitespaces for the moment (we will treat them differently later)
-                        else if (peek() != 'b' && peek() != 't' && peek() != 'n' && peek() != 'r' && peek() != 'f') {
-                            error();
-                        }
-                    }
-                    else {
-                        temp.push_back(peek());
-                    }
-                    advance();
-                }
-                tokens.push_back(Token(STRING, temp, line));
-                advance(); //jump the "
                 break;
         }
-        //unrecognized token
-        error();
-        advance();
+
     }
 
     void error() {
-        // std::cout << "Error at line " << start << std::endl;
+        std::cout << "Error at line " << line << std::endl;
     }
     char peek() const {
         if (isEnd()) return '\0';
@@ -208,7 +226,7 @@ class Scanner {
     }
 public:
 
-    Scanner(const std::string& _text):text(_text){}
+    Scanner(std::string _text):text(std::move(_text)){}
 
     void scanTokens() {
         while (!isEnd()) {
@@ -218,7 +236,7 @@ public:
         tokens.push_back(Token(TokenType::EOS, "", 0));
     }
 
-    public : std::vector<Token>& getTokens() {return tokens;}
+    const std::vector<Token>& getTokens() const{return tokens;}
 
 };
 #endif //JSON_PARSER_SCANNER_H
