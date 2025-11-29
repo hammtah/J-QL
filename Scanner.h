@@ -8,6 +8,7 @@
 #include <ostream>
 #include <string>
 #include <vector>
+#include <cctype>
 
 enum TokenType {
     COMMA,
@@ -29,6 +30,7 @@ class Token {
 public:
     Token(TokenType _type, const std::string& _lexeme, int _line):type(_type), lexeme(_lexeme), line(_line){}
     std::string& getLexeme() {return lexeme;}
+    TokenType getType() const{return type;}
 };
 
 
@@ -39,7 +41,7 @@ class Scanner {
     int line = 1;
     std::vector<Token> tokens;
 
-    bool isEnd() {
+    bool isEnd() const {
         return current >= text.size();
     }
     void scanToken() {
@@ -72,6 +74,68 @@ class Scanner {
                 tokens.push_back(Token(COLON, ":", line));
                 advance();
                 break;
+            //The token is a number
+            case '-':
+            case '0':
+            case '1':
+            case '2':
+            case '3':
+            case '4':
+            case '5':
+            case '6':
+            case '7':
+            case '8':
+            case '9': {
+                std::string num;
+
+                // optional minus
+                if (peek() == '-') {
+                    num.push_back(peek());
+                    advance();
+                }
+
+                // integer part
+                if (!isEnd() && peek() == '0') {
+                    num.push_back('0');
+                    advance();
+                } else {
+                    if (isEnd() || !isdigit(peek())) { error(); break; }
+                    while (!isEnd() && isdigit(peek())) {
+                        num.push_back(peek());
+                        advance();
+                    }
+                }
+
+                // fraction part
+                if (!isEnd() && peek() == '.') {
+                    num.push_back('.');
+                    advance();
+                    if (isEnd() || !isdigit(peek())) { error(); break; }
+                    while (!isEnd() && isdigit(peek())) {
+                        num.push_back(peek());
+                        advance();
+                    }
+                }
+
+                // exponent part
+                if (!isEnd() && (peek() == 'e' || peek() == 'E')) {
+                    num.push_back(peek());
+                    advance();
+                    if (!isEnd() && (peek() == '+' || peek() == '-')) {
+                        num.push_back(peek());
+                        advance();
+                    }
+                    if (isEnd() || !isdigit(peek())) { error(); break; }
+                    while (!isEnd() && isdigit(peek())) {
+                        num.push_back(peek());
+                        advance();
+                    }
+                }
+
+                tokens.push_back(Token(NUMBER, num, line));
+                break;
+            }
+            //The token is a string
             case '"':
                 std::string temp ;//store the string without escaping chars
                 advance();
@@ -92,9 +156,9 @@ class Scanner {
                     }
                     advance();
                 }
-
                 tokens.push_back(Token(STRING, temp, line));
                 advance(); //jump the "
+                break;
         }
         //unrecognized token
         error();
@@ -105,6 +169,7 @@ class Scanner {
         // std::cout << "Error at line " << start << std::endl;
     }
     char peek() const {
+        if (isEnd()) return '\0';
         return text[current];
     }
     void advance() {
