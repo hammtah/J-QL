@@ -19,7 +19,9 @@ enum TokenType {
     RIGHT_BRACKET,
     NUMBER,
     STRING,
-    KEYWORD,
+    TRUE,
+    FALSE,
+    NIL,
     EOS //end of text
 };
 
@@ -40,7 +42,9 @@ class Scanner {
     int current = 0;
     int line = 1;
     std::vector<Token> tokens;
-
+    void addToken(Token t) {
+        tokens.push_back(t);
+    }
     bool isEnd() const {
         return current >= text.size();
     }
@@ -73,6 +77,33 @@ class Scanner {
             case ':' :
                 tokens.push_back(Token(COLON, ":", line));
                 advance();
+                break;
+            case 't':
+                if (text.compare(start, 4, "true") == 0) {
+                    tokens.push_back(Token(TRUE, "true", line));
+                    advance(4);
+                }else {
+                    error();
+                    advance();
+                }
+                break;
+            case 'f':
+                if (text.compare(start, 5, "false") == 0) {
+                    tokens.push_back(Token(FALSE, "false", line));
+                    advance(5);
+                }else {
+                    error();
+                    advance();
+                }
+                break;
+            case 'n':
+                if (text.compare(start, 4, "null") == 0) {
+                    tokens.push_back(Token(NIL, "null", line));
+                    advance(4);
+                }else {
+                    error();
+                    advance();
+                }
                 break;
             //The token is a number
             case '-':
@@ -172,8 +203,8 @@ class Scanner {
         if (isEnd()) return '\0';
         return text[current];
     }
-    void advance() {
-        current++;
+    void advance(int i=1) {
+        current+=i;
     }
 public:
 
