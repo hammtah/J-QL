@@ -86,26 +86,35 @@ class Parser {
     bool isEnd() {
         return (peek().getType() == EOS);
     }
-    void advance() {
-        if (!isEnd())
+    //Advance if it is not the end of the file and return the consumed token
+    const Token& advance() {
+        if (!isEnd()) {
             current++;
+        }
+        return previous();
     }
     const Token& previous() const{
+        if (current == 0) return tokens[0];
         return tokens[current-1];
     }
-    void returnToken() {
-        current--;
-    }
-    //Checks if the current token type matches the given type, and advance
+    //Checks if the current token type matches the given type, and advance if its so
     bool match(TokenType type) {
-        // if (isEnd()) return false;
-        advance();
-        return previous().getType() == type;
+        if (check(type)) {
+            advance();
+            return true;
+        }
+        return false;
+    }
+    //Checks if the current token type matches the given type
+    bool check(TokenType type) {
+        return (peek().getType() == type);
     }
 
     ObjectNode* object() {
         bool a = match(LEFT_BRACE);
         if (!a) return nullptr;
+        //If the object is empty return new object with an empty list of values
+        if (match(RIGHT_BRACE)) return new ObjectNode(std::vector<std::pair<std::string,ValueNode*>>());
         auto ob = members();
         bool b = match(RIGHT_BRACE);
         if (!b) return nullptr;
@@ -115,13 +124,13 @@ class Parser {
         auto mp = std::vector<std::pair<std::string,ValueNode*>>();
         do {
             bool a = match(STRING);
-            std::string lexeme = previous().getLexeme();
+            if (!a) return nullptr;
+            std::string lexeme = previous().getLexeme();//get the string value if we had consumed a string, else return nullptr
             bool b = match(COLON);
+            if (!b) return nullptr;
             auto v = value();
-            // if (!a || !b) return nullptr;
             mp.push_back({lexeme, v});
         }while (match(COMMA));
-        returnToken();
         return new ObjectNode(mp);
     }
     //returns the valuenode, it consumes the current token
@@ -143,6 +152,8 @@ class Parser {
     ArrayNode* array() {
         bool a = match(LEFT_BRACKET);
         if (!a) return nullptr;
+        //if the array is empty return new array with an empty list of values
+        if (match(RIGHT_BRACKET)) return new ArrayNode(std::vector<AstNode*>());
         auto arr = elements();
         bool b = match(RIGHT_BRACKET);
         if (!b) return nullptr;
@@ -153,8 +164,6 @@ class Parser {
         do {
             values.push_back(value());
         }while (match(COMMA));
-        //We have consumed something different from COMMA so we should return it so that we can read it somewhere else
-        returnToken();
         if (values.empty()) return nullptr;
         return new ArrayNode(values);
     }
