@@ -5,7 +5,6 @@
 #ifndef JSON_PARSER_PARSER_H
 #define JSON_PARSER_PARSER_H
 #include "Scanner.h"
-#include <unordered_map>
 
 class ArrayNode;
 class ObjectNode;
@@ -29,15 +28,15 @@ public:
     void setArrayNode(ArrayNode* _a) {
         array = std::move(_a);
     }
-    void setToken(Token _t) {
+    void setToken(const Token& _t) {
         value = _t;
     }
     void show()const override;
 };
 class ObjectNode:public AstNode {
-    std::unordered_map<std::string,ValueNode*> members;
+    std::vector<std::pair<std::string,ValueNode*>> members;
 public:
-    ObjectNode(std::unordered_map<std::string, ValueNode*> _members):members(std::move(_members)){}
+    ObjectNode(std::vector<std::pair<std::string,ValueNode*>> _members):members(std::move(_members)){}
     void show()const override {
         if (members.empty()) return;
         std::cout << "{" << std::endl;
@@ -81,7 +80,7 @@ class Parser {
     std::vector<Token> tokens;
     int start = 0, current = 0;
 
-    Token peek() {
+    const Token& peek() const{
         return tokens[current];
     }
     bool isEnd() {
@@ -91,7 +90,7 @@ class Parser {
         if (!isEnd())
             current++;
     }
-    Token previous() {
+    const Token& previous() const{
         return tokens[current-1];
     }
     void returnToken() {
@@ -113,14 +112,14 @@ class Parser {
         return ob;
     }
     ObjectNode* members() {
-        auto mp = std::unordered_map<std::string, ValueNode*>();
+        auto mp = std::vector<std::pair<std::string,ValueNode*>>();
         do {
             bool a = match(STRING);
             std::string lexeme = previous().getLexeme();
             bool b = match(COLON);
             auto v = value();
             // if (!a || !b) return nullptr;
-            mp.insert({lexeme, v});
+            mp.push_back({lexeme, v});
         }while (match(COMMA));
         returnToken();
         return new ObjectNode(mp);
