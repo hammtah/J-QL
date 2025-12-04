@@ -12,7 +12,11 @@ class ArrayNode;
 
 class AstNode {
 public:
-    virtual void show()const=0;
+    virtual void show(int indent = 0)const=0;
+    static void printIndent(int indent) {
+        for (int i = 0; i < indent; i++) std::cout << "  ";
+    }
+
 };
 
 class ValueNode:public AstNode {
@@ -37,56 +41,74 @@ public:
         k = TERMINAL;
         value = _t;
     }
-    void show()const override;
+    void show(int indent = 0)const override;
 };
 class ObjectNode:public AstNode {
     std::vector<std::pair<std::string,ValueNode*>> members;
 public:
     ObjectNode(std::vector<std::pair<std::string,ValueNode*>> _members):members(std::move(_members)){}
-    void show()const override {
-        if (members.empty()) {
-            std::cout << "{}" << std::endl;
-            return;
+    void show(int indent) const override{
+        printIndent(indent);
+        std::cout << "{\n";
+
+        for (auto& [k, v] : members) {
+            printIndent(indent + 1);
+            std::cout << "\"" << k << "\": ";
+            v->show(indent + 1);
         }
-        std::cout << "{" << std::endl;
-        for (auto& [k,v]: members) {
-            std::cout << "\t\"" << k << "\"" << ": ";
-            if (v) v->show();
-        }
-        std::cout << "}," << std::endl;
+
+        printIndent(indent);
+        std::cout << "}\n";
     }
+
 
 };
 
 class ArrayNode:public AstNode {
-    std::vector<AstNode*> values;
+    std::vector<ValueNode*> values;
 public:
-    ArrayNode(const std::vector<AstNode*>& _values){
+    ArrayNode(const std::vector<ValueNode*>& _values){
         for (auto v: _values) {
             values.push_back(v);
         }
     }
-    void show() const override {
-        if (values.empty()) {
-            std::cout << "[]" << std::endl;
-            return;
-        }
-        std:: cout << "[" << std::endl;
-        for (auto v: values) {
-            if (v) v->show();
-        }
-        std::cout << "]," << std::endl;
+    void show(int indent) const override {
+        printIndent(indent);
+        std::cout << "[\n";
 
-    };
+        for (auto v : values) {
+            v->show(indent + 1);
+        }
+
+        printIndent(indent);
+        std::cout << "]\n";
+    }
 
 };
 
-void ValueNode::show()const  {
-    std::cout << "\t";
-    if (value.getLexeme() != "") std::cout << "\"" << value.getLexeme() << "\"," << std::endl;
-    if (object) object->show();
-    if (array) array->show();
+void ValueNode::show(int indent) const {
+    printIndent(indent);
+
+    switch (k) {
+        case TERMINAL:
+            std::cout << value.getLexeme() << std::endl;
+            break;
+
+        case OBJECT:
+            object->show(indent);
+            break;
+
+        case ARRAY:
+            array->show(indent);
+            break;
+
+        default:
+            // printIndent(indent);
+            // std::cout << "null" << std::endl;
+            break;
+    }
 }
+
 
 class Parser {
     std::vector<Token> tokens;
@@ -165,14 +187,14 @@ class Parser {
         bool a = match(LEFT_BRACKET);
         if (!a) return nullptr;
         //if the array is empty return new array with an empty list of values
-        if (match(RIGHT_BRACKET)) return new ArrayNode(std::vector<AstNode*>());
+        if (match(RIGHT_BRACKET)) return new ArrayNode(std::vector<ValueNode*>());
         auto arr = elements();
         bool b = match(RIGHT_BRACKET);
         if (!b) return nullptr;
         return arr;
     }
     ArrayNode* elements() {
-        std::vector<AstNode*> values;
+        std::vector<ValueNode*> values;
         do {
             values.push_back(value());
         }while (match(COMMA));
