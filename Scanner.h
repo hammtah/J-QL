@@ -30,9 +30,16 @@ class Token {
     std::string lexeme;
     int line;
 public:
+    Token():type(TokenType::EOS), lexeme(""), line(0){}
     Token(TokenType _type, const std::string& _lexeme, int _line):type(_type), lexeme(_lexeme), line(_line){}
     const std::string& getLexeme() const{return lexeme;}
     TokenType getType() const{return type;}
+    Token& operator=(const Token& t) {
+        type = t.type;
+        lexeme = t.lexeme;
+        line = t.line;
+        return *this;
+    }
 };
 
 
@@ -215,7 +222,7 @@ class Scanner {
     }
 
     void error() {
-        std::cout << "Error at line " << line << std::endl;
+        // std::cout << "Error at line " << line << std::endl;
     }
     char peek() const {
         if (isEnd()) return '\0';
