@@ -19,16 +19,22 @@ class ValueNode:public AstNode {
     Token value;//string | number | true | false
     ObjectNode* object;
     ArrayNode* array;
-
+    //Nothing means that valuenode does not contain anything
+    enum Kind{OBJECT, ARRAY, TERMINAL, NOTHING};
+    Kind k;
 public:
-    ValueNode():object(nullptr), array(nullptr) {}
+    ValueNode():k(NOTHING), object(nullptr), array(nullptr) {}
+
     void setObjectNode(ObjectNode* _o) {
+        k = OBJECT;
         object = std::move(_o);
     }
     void setArrayNode(ArrayNode* _a) {
+        k = ARRAY;
         array = std::move(_a);
     }
     void setToken(const Token& _t) {
+        k = TERMINAL;
         value = _t;
     }
     void show()const override;
@@ -38,7 +44,10 @@ class ObjectNode:public AstNode {
 public:
     ObjectNode(std::vector<std::pair<std::string,ValueNode*>> _members):members(std::move(_members)){}
     void show()const override {
-        if (members.empty()) return;
+        if (members.empty()) {
+            std::cout << "{}" << std::endl;
+            return;
+        }
         std::cout << "{" << std::endl;
         for (auto& [k,v]: members) {
             std::cout << "\t\"" << k << "\"" << ": ";
@@ -58,13 +67,16 @@ public:
         }
     }
     void show() const override {
-        if (!values.empty()) {
-            std:: cout << "[" << std::endl;
-            for (auto v: values) {
-                if (v) v->show();
-            }
-            std::cout << "]," << std::endl;
+        if (values.empty()) {
+            std::cout << "[]" << std::endl;
+            return;
         }
+        std:: cout << "[" << std::endl;
+        for (auto v: values) {
+            if (v) v->show();
+        }
+        std::cout << "]," << std::endl;
+
     };
 
 };
