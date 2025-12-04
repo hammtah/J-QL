@@ -42,10 +42,10 @@ public:
         if (members.empty()) return;
         std::cout << "{" << std::endl;
         for (auto& [k,v]: members) {
-            std::cout << "\"" << k << "\"" << ": ";
+            std::cout << "\t\"" << k << "\"" << ": ";
             if (v) v->show();
         }
-        std::cout << "}" << std::endl;
+        std::cout << "}," << std::endl;
     }
 
 };
@@ -64,14 +64,15 @@ public:
             for (auto v: values) {
                 if (v) v->show();
             }
-            std::cout << "]" << std::endl;
+            std::cout << "]," << std::endl;
         }
     };
 
 };
 
 void ValueNode::show()const  {
-    std::cout << value.getLexeme() << std::endl;
+    std::cout << "\t";
+    if (value.getLexeme() != "") std::cout << "\"" << value.getLexeme() << "\"," << std::endl;
     if (object) object->show();
     if (array) array->show();
 }
@@ -92,6 +93,9 @@ class Parser {
     }
     Token previous() {
         return tokens[current-1];
+    }
+    void returnToken() {
+        current--;
     }
     //Checks if the current token type matches the given type, and advance
     bool match(TokenType type) {
@@ -118,6 +122,7 @@ class Parser {
             // if (!a || !b) return nullptr;
             mp.insert({lexeme, v});
         }while (match(COMMA));
+        returnToken();
         return new ObjectNode(mp);
     }
     //returns the valuenode, it consumes the current token
@@ -150,7 +155,7 @@ class Parser {
             values.push_back(value());
         }while (match(COMMA));
         //We have consumed something different from COMMA so we should return it so that we can read it somewhere else
-        current --;
+        returnToken();
         if (values.empty()) return nullptr;
         return new ArrayNode(values);
     }
@@ -158,11 +163,7 @@ class Parser {
 public:
     Parser(std::vector<Token> _tokens):tokens(std::move(_tokens)){}
     AstNode* parse() {
-        // AstNode* root = nullptr;
-        // if (peek().getType() == LEFT_BRACE)
-        auto root = object();
-        // else if (peek().getType() == LEFT_BRACKET)
-        //     auto root = array();
+        auto root = value();
         return root;
     }
 };
