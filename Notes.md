@@ -6,5 +6,14 @@ array -> [elements] | []
 elements-> value | value,elements
 value -> string | object | array | number | "null" | "true" | "false"
 
-## LL Grammar
-- [ ] TODO Remove ambiguity, left recursion, make it left factored
+## LL Grammar 
+object -> {object'
+object' -> members} | }
+members -> member member'
+member' -> ,members | epsilon
+member-> string:value
+array -> [array'
+array' -> elements] | ]
+elements -> value elements'
+elements' -> ,elements | epsilon
+value -> string | object | array | number | "null" | "true" | "false"
