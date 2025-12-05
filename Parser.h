@@ -4,12 +4,27 @@
 
 #ifndef JSON_PARSER_PARSER_H
 #define JSON_PARSER_PARSER_H
+#include <string.h>
+#include <iostream>
 #include "Scanner.h"
 
 class ArrayNode;
 class ObjectNode;
 class ArrayNode;
 
+class Error : public std::exception {
+    std::string msg;
+    Token t;
+    public :
+    Error(Token _t, std::string _msg) : msg(std::move(_msg)), t(_t) {
+    }
+
+    std::string getMsg() {
+        std::ostringstream oss;
+        oss << "Error in line " << t.getLine() << " at '" << t.getLexeme() << "' " << msg << std::endl;
+        return oss.str();
+    }
+};
 class AstNode {
 public:
     virtual void show(int indent = 0)const=0;
@@ -144,14 +159,21 @@ class Parser {
         return (peek().getType() == type);
     }
 
+    Token consume(TokenType t, std::string msg) {
+        if (check(t)) return advance();
+        throw Error(peek(), msg);
+    }
+
     ObjectNode* object() {
         bool a = match(LEFT_BRACE);
         if (!a) return nullptr;
+        // if (!a) consume(LEFT_BRACE, "Expected {");
         //If the object is empty return new object with an empty list of values
         if (match(RIGHT_BRACE)) return new ObjectNode(std::vector<std::pair<std::string,ValueNode*>>());
         auto ob = members();
         bool b = match(RIGHT_BRACE);
         if (!b) return nullptr;
+        // if (!b) consume(RIGHT_BRACE, "Expected }");
         return ob;
     }
     ObjectNode* members() {
@@ -176,8 +198,9 @@ class Parser {
             advance();//Consume token
         }
         else {
-            if (peek().getType() == LEFT_BRACE)
-                v->setObjectNode(object());
+            if (peek().getType() == LEFT_BRACE){
+                    v->setObjectNode(object());
+                }
             else if (peek().getType() == LEFT_BRACKET)
                 v->setArrayNode(array());
         }
@@ -205,8 +228,13 @@ class Parser {
 public:
     Parser(std::vector<Token> _tokens):tokens(std::move(_tokens)){}
     AstNode* parse() {
-        auto root = value();
-        return root;
+        try {
+            auto root = value();
+            return root;
+        }catch (Error e) {
+            std::cout << e.getMsg() << std::endl;
+            // return nullptr;
+        }
     }
 };
 #endif //JSON_PARSER_PARSER_H
