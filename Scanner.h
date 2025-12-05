@@ -25,6 +25,10 @@ enum TokenType {
     EOS //end of text
 };
 
+std::string TokenTypes[]={"COMMA", "COLON", "LEFT_BRACE","RIGHT_BRACE",
+                        "LEFT_BRACKET", "RIGHT_BRACKET" "NUMBER", "STRING",
+                            "TRUE", "FALSE", "NIL", "EOS" };
+
 class Token {
     TokenType type;
     std::string lexeme;
@@ -40,8 +44,16 @@ public:
         line = t.line;
         return *this;
     }
+    int getLine() {
+        return line;
+    }
+    friend std::ostream& operator<<(std::ostream& o, const Token& t);
 };
 
+std::ostream& operator<<(std::ostream& o, const Token& t) {
+    o << "Lexeme: " << t.lexeme << " | Type: " << TokenTypes[t.type] << " | Line: " << t.line << std::endl;
+    return o;
+}
 
 class Scanner {
     std::string text;
@@ -245,5 +257,10 @@ public:
 
     const std::vector<Token>& getTokens() const{return tokens;}
 
+    void printTokens() {
+        for (auto& t: tokens) {
+            std::cout << t;
+        }
+    }
 };
 #endif //JSON_PARSER_SCANNER_H
