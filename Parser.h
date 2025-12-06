@@ -7,135 +7,20 @@
 #include <string.h>
 #include <iostream>
 #include "Scanner.h"
-
-class ArrayNode;
-class ObjectNode;
-class ArrayNode;
-
-class Error : public std::exception {
-    std::string msg;
-    Token t;
-    public :
-    Error(Token _t, std::string _msg) : msg(std::move(_msg)), t(_t) {
-    }
-
-    std::string getMsg() {
-        std::ostringstream oss;
-        oss << "Error in line " << t.getLine() << " at '" << t.getLexeme() << "' " << msg << std::endl;
-        return oss.str();
-    }
-};
-class AstNode {
-public:
-    virtual void show(int indent = 0)const=0;
-    static void printIndent(int indent) {
-        for (int i = 0; i < indent; i++) std::cout << "  ";
-    }
-
-};
-
-class ValueNode:public AstNode {
-    Token value;//string | number | true | false
-    ObjectNode* object;
-    ArrayNode* array;
-    //Nothing means that valuenode does not contain anything
-    enum Kind{OBJECT, ARRAY, TERMINAL, NOTHING};
-    Kind k;
-public:
-    ValueNode():k(NOTHING), object(nullptr), array(nullptr) {}
-
-    void setObjectNode(ObjectNode* _o) {
-        k = OBJECT;
-        object = std::move(_o);
-    }
-    void setArrayNode(ArrayNode* _a) {
-        k = ARRAY;
-        array = std::move(_a);
-    }
-    void setToken(const Token& _t) {
-        k = TERMINAL;
-        value = _t;
-    }
-    void show(int indent = 0)const override;
-};
-class ObjectNode:public AstNode {
-    std::vector<std::pair<std::string,ValueNode*>> members;
-public:
-    ObjectNode(std::vector<std::pair<std::string,ValueNode*>> _members):members(std::move(_members)){}
-    void show(int indent) const override{
-        printIndent(indent);
-        std::cout << "{\n";
-
-        for (auto& [k, v] : members) {
-            printIndent(indent + 1);
-            std::cout << "\"" << k << "\": ";
-            v->show(indent + 1);
-        }
-
-        printIndent(indent);
-        std::cout << "}\n";
-    }
-
-
-};
-
-class ArrayNode:public AstNode {
-    std::vector<ValueNode*> values;
-public:
-    ArrayNode(const std::vector<ValueNode*>& _values){
-        for (auto v: _values) {
-            values.push_back(v);
-        }
-    }
-    void show(int indent) const override {
-        printIndent(indent);
-        std::cout << "[\n";
-
-        for (auto v : values) {
-            v->show(indent + 1);
-        }
-
-        printIndent(indent);
-        std::cout << "]\n";
-    }
-
-};
-
-void ValueNode::show(int indent) const {
-    printIndent(indent);
-
-    switch (k) {
-        case TERMINAL:
-            std::cout << value.getLexeme() << std::endl;
-            break;
-
-        case OBJECT:
-            object->show(indent);
-            break;
-
-        case ARRAY:
-            array->show(indent);
-            break;
-
-        default:
-            // printIndent(indent);
-            // std::cout << "null" << std::endl;
-            break;
-    }
-}
-
+#include "AstNodes.h"
 
 class Parser {
     std::vector<Token> tokens;
     int start = 0, current = 0;
 
+    //Get current token
     const Token& peek() const{
         return tokens[current];
     }
     bool isEnd() {
-        return (peek().getType() == EOS);
+        return check(EOS);
     }
-    //Advance if it is not the end of the file and return the consumed token
+    //Advance to next token and return the consumed token
     const Token& advance() {
         if (!isEnd()) {
             current++;
@@ -146,7 +31,7 @@ class Parser {
         if (current == 0) return tokens[0];
         return tokens[current-1];
     }
-    //Checks if the current token type matches the given type, and advance if its so
+    //Check if the current token matches the given type, and advance if true
     bool match(TokenType type) {
         if (check(type)) {
             advance();
@@ -159,36 +44,27 @@ class Parser {
         return (peek().getType() == type);
     }
 
-    Token consume(TokenType t, std::string msg) {
-        if (check(t)) return advance();
+    //Calls error(TokenType,msg) if the given token does not match the current one
+    void consume(TokenType t, std::string msg) {
+            // try{
+                if (!match(t)) error(msg);
+            //the errors are synchronized for every block(object, array), but if you want to centralize the error printing and synchronization for every error then uncomment this:
+            // }catch (Error e) {
+            //     std::cout << e.getMsg() << std::endl;
+            //     synchronize();
+            // }
+    }
+    void error(std::string msg) {
         throw Error(peek(), msg);
     }
+    void synchronize() {
+        //while i didn't find the synch point(rightbrace or rightbracket or comma) continue consuming
+        while (!isEnd()) {
+            if (check(RIGHT_BRACE) || check(RIGHT_BRACKET) || check(COMMA)) return;
+            advance();
+        }
+    }
 
-    ObjectNode* object() {
-        bool a = match(LEFT_BRACE);
-        if (!a) return nullptr;
-        // if (!a) consume(LEFT_BRACE, "Expected {");
-        //If the object is empty return new object with an empty list of values
-        if (match(RIGHT_BRACE)) return new ObjectNode(std::vector<std::pair<std::string,ValueNode*>>());
-        auto ob = members();
-        bool b = match(RIGHT_BRACE);
-        if (!b) return nullptr;
-        // if (!b) consume(RIGHT_BRACE, "Expected }");
-        return ob;
-    }
-    ObjectNode* members() {
-        auto mp = std::vector<std::pair<std::string,ValueNode*>>();
-        do {
-            bool a = match(STRING);
-            if (!a) return nullptr;
-            std::string lexeme = previous().getLexeme();//get the string value if we had consumed a string, else return nullptr
-            bool b = match(COLON);
-            if (!b) return nullptr;
-            auto v = value();
-            mp.push_back({lexeme, v});
-        }while (match(COMMA));
-        return new ObjectNode(mp);
-    }
     //returns the valuenode, it consumes the current token
     ValueNode* value() {
         auto v = new ValueNode();
@@ -198,22 +74,54 @@ class Parser {
             advance();//Consume token
         }
         else {
-            if (peek().getType() == LEFT_BRACE){
-                    v->setObjectNode(object());
-                }
+            if (peek().getType() == LEFT_BRACE)
+                v->setObjectNode(object());
             else if (peek().getType() == LEFT_BRACKET)
                 v->setArrayNode(array());
+            else
+                consume(NIL, "Unexpected value ");
         }
         return v;
     }
+
+    ObjectNode* object() {
+        ObjectNode* ob;
+        try{
+            consume(LEFT_BRACE, "Expected {");
+            //If the object is empty return new object with an empty list of values
+            if (match(RIGHT_BRACE)) return new ObjectNode(std::vector<std::pair<std::string,ValueNode*>>());
+            ob = members();
+            consume(RIGHT_BRACE, "Expected , or }");
+        }catch (Error e) {
+            std::cout << e.getMsg() << std::endl;
+            synchronize();
+        }
+        return ob;
+    }
+    ObjectNode* members() {
+        auto mp = std::vector<std::pair<std::string,ValueNode*>>();
+        do {
+            consume(STRING, "Expected string key");
+            std::string lexeme = previous().getLexeme();//get the string value if we had consumed a string, else return nullptr
+            consume(COLON, "Expected :");
+            auto v = value();
+            mp.push_back({lexeme, v});
+        }while (match(COMMA));
+        return new ObjectNode(mp);
+    }
+
     ArrayNode* array() {
-        bool a = match(LEFT_BRACKET);
-        if (!a) return nullptr;
-        //if the array is empty return new array with an empty list of values
-        if (match(RIGHT_BRACKET)) return new ArrayNode(std::vector<ValueNode*>());
-        auto arr = elements();
-        bool b = match(RIGHT_BRACKET);
-        if (!b) return nullptr;
+        ArrayNode* arr;
+        try {
+            consume(LEFT_BRACKET, "Expected [");
+            //if the array is empty return new array with an empty list of values
+            if (match(RIGHT_BRACKET)) return new ArrayNode(std::vector<ValueNode*>());
+            arr = elements();
+            consume(RIGHT_BRACKET, "Expected , or ]");
+        }catch (Error e) {
+            std::cout << e.getMsg() << std::endl;
+            synchronize();
+        }
         return arr;
     }
     ArrayNode* elements() {
@@ -221,20 +129,23 @@ class Parser {
         do {
             values.push_back(value());
         }while (match(COMMA));
-        if (values.empty()) return nullptr;
         return new ArrayNode(values);
     }
 
 public:
     Parser(std::vector<Token> _tokens):tokens(std::move(_tokens)){}
     AstNode* parse() {
+        auto root = value();
         try {
-            auto root = value();
-            return root;
+            consume(EOS, "Expected end of file");
         }catch (Error e) {
             std::cout << e.getMsg() << std::endl;
-            // return nullptr;
         }
+        if (Error::errors > 0) {
+            std::cout << Error::errors << " errors found" << std::endl;
+            throw std::runtime_error("Parsing Error: Errors encountered during parsing");
+        }
+        return root;
     }
 };
 #endif //JSON_PARSER_PARSER_H
