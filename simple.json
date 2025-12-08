@@ -1,6 +1,8 @@
+
 {
+
   "user" :{
-    "id": 42,
+    "id": 42,,
     "name": "John Doe",
     "active": {
       "maybe": true,
@@ -12,7 +14,7 @@
       "admin",
       "editor"
     ],
-
+@
     "settings":{
       "theme": "dark",
       "notifications": {
@@ -21,4 +23,10 @@
       }
     }
 }
+  n
+
+
+
 }
+
+

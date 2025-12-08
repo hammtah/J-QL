@@ -6,6 +6,7 @@
 #define JSON_PARSER_ERROR_H
 
 #include <sstream>
+#include "Token.h"
 
 class Error: public std::exception {
 protected:
@@ -31,11 +32,21 @@ public :
 
     std::string getMsg() override{
         std::ostringstream oss;
-        oss << "Error in line " << t.getLine() << " at '" << t.getLexeme() << "' " << msg << std::endl;
+        oss << "Error in line " << t.getLine() << " at column " << t.getColumn() << " " << msg << " but got " << t.getLexeme();
         return oss.str();
     }
 };
 class ScannError : public Error {
-    //...
+    int line, column;
+    char c;
+public:
+    ScannError(char _c, int _line, int _column):c(_c), line(_line), column(_column) {
+        errors++;
+    }
+    std::string getMsg() override {
+        std::ostringstream oss;
+        oss << "Unexpected Token type '" << c << "' in line " << line << " at column " << column ;
+        return oss.str();
+    }
 };
 #endif //JSON_PARSER_ERROR_H

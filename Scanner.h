@@ -8,6 +8,8 @@
 #include <ostream>
 #include <vector>
 #include <cctype>
+
+#include "Error.h"
 #include "Token.h"
 
 class Scanner {
@@ -15,10 +17,11 @@ class Scanner {
     int start = 0;
     int current = 0;
     int line = 1;
+    int column = 1;
     std::vector<Token> tokens;
     //Add token to recognized token list
     void addToken(TokenType _type, const std::string& _lexeme) {
-        tokens.push_back(Token(_type, _lexeme, line));
+        tokens.push_back(Token(_type, _lexeme, line, column));
     }
     //Check the end of file
     bool isEnd() const {
@@ -26,8 +29,10 @@ class Scanner {
     }
     //Ignore spaces and increments line number
     void ignoreSpaces() {
-        while (isspace(peek())) {
-            if (peek() == '\n') line++;
+        while (isspace(peek()) && !isEnd()) {
+            if (peek() == '\n') {
+                line++;
+            }
             advance();
         }
         start = current;
@@ -179,6 +184,8 @@ class Scanner {
             case '\"':
                 parseString();
                 break;
+            case '\0':
+                break;
             default:
                 //unrecognized token
                 error();
@@ -189,6 +196,7 @@ class Scanner {
     }
 
     void error() {
+        throw ScannError(peek(), line, column);
         // std::cout << "Error at line " << line << std::endl;
         //throw ScanningError(peek(), msg):Error;
         //expected string but got current-start
@@ -199,6 +207,10 @@ class Scanner {
     }
     void advance(int i=1) {
         current+=i;
+        incrementColumn();
+    }
+    void incrementColumn() {
+        (peek() == '\n') ? column = 1 : column++;
     }
 public:
 
@@ -207,9 +219,14 @@ public:
     void scanTokens() {
         while (!isEnd()) {
             start = current;
-            scanToken();
+            try {
+                scanToken();
+            }catch (Error& e) {
+                std::cout << e.getMsg() << std::endl;
+                advance();
+            }
         }
-        tokens.push_back(Token(TokenType::EOS, "", 0));
+        tokens.push_back(Token(TokenType::EOS, "", line, 0));
     }
 
     const std::vector<Token>& getTokens() const{return tokens;}

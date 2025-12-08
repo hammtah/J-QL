@@ -26,7 +26,7 @@ value -> string | object | array | number | "null" | "true" | "false"
 - [ ] Add performance enhancement using Cpp things
 - [ ] Complete grammar verfication(\u,etc), and test edge cases
 - [ ] Add features (from json to DOM, XML Or to a custom DataStructure)
-- Add column to token
+- [x] Add column to token
 - Add lexical errors
 - [x] Add synchronization
 - 

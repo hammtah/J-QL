@@ -30,16 +30,17 @@ class Token {
     TokenType type;
     std::string lexeme;
     int line;
+    int column;
 public:
     //Constructors
     Token():type(TokenType::EOS), lexeme(""), line(0){}
-    Token(TokenType _type, const std::string& _lexeme, int _line):type(_type), lexeme(_lexeme), line(_line){}
+    Token(TokenType _type, const std::string& _lexeme, int _line, int _column):type(_type), lexeme(_lexeme), line(_line), column(_column){}
 
     //Getters
     const std::string& getLexeme() const{return lexeme;}
     TokenType getType() const{return type;}
     int getLine()const {return line;}
-
+    int getColumn()const {return column;}
     //Operators
     Token& operator=(const Token& t) {
         type = t.type;
