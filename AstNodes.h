@@ -4,29 +4,11 @@
 
 #ifndef JSON_PARSER_ASTNODES_H
 #define JSON_PARSER_ASTNODES_H
-#include <sstream>
 
 class ArrayNode;
 class ObjectNode;
 class ArrayNode;
 
-class Error : public std::exception {
-    std::string msg;
-    Token t;
-    public :
-    static int errors;
-    Error(Token _t, std::string _msg) : msg(std::move(_msg)), t(_t) {
-        errors++;
-    }
-
-    std::string getMsg() {
-        std::ostringstream oss;
-        oss << "Error in line " << t.getLine() << " at '" << t.getLexeme() << "' " << msg << std::endl;
-        return oss.str();
-    }
-
-};
-int Error::errors = 0;
 class AstNode {
 public:
     virtual void show(int indent = 0)const=0;
@@ -36,6 +18,7 @@ public:
 
 };
 
+//A value can be either a terminal, an object or an array
 class ValueNode:public AstNode {
     Token value;//string | number | true | false
     ObjectNode* object;
@@ -46,6 +29,7 @@ class ValueNode:public AstNode {
 public:
     ValueNode():k(NOTHING), object(nullptr), array(nullptr) {}
 
+    //Setters
     void setObjectNode(ObjectNode* _o) {
         k = OBJECT;
         object = std::move(_o);
@@ -60,10 +44,13 @@ public:
     }
     void show(int indent = 0)const override;
 };
+
 class ObjectNode:public AstNode {
+    //An object contains members (key:value pairs)
     std::vector<std::pair<std::string,ValueNode*>> members;
 public:
     ObjectNode(std::vector<std::pair<std::string,ValueNode*>> _members):members(std::move(_members)){}
+
     void show(int indent) const override{
         printIndent(indent);
         std::cout << "{\n";
@@ -82,18 +69,19 @@ public:
 };
 
 class ArrayNode:public AstNode {
-    std::vector<ValueNode*> values;
+    //An array contains a list of elements (values seperated by commas)
+    std::vector<ValueNode*> elements;
 public:
-    ArrayNode(const std::vector<ValueNode*>& _values){
-        for (auto v: _values) {
-            values.push_back(v);
+    ArrayNode(const std::vector<ValueNode*>& _elements){
+        for (auto v: _elements) {
+            elements.push_back(v);
         }
     }
     void show(int indent) const override {
         printIndent(indent);
         std::cout << "[\n";
 
-        for (auto v : values) {
+        for (auto v : elements) {
             v->show(indent + 1);
         }
 

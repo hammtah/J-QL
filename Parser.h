@@ -8,6 +8,7 @@
 #include <iostream>
 #include "Scanner.h"
 #include "AstNodes.h"
+#include "Error.h"
 
 class Parser {
     std::vector<Token> tokens;
@@ -17,6 +18,7 @@ class Parser {
     const Token& peek() const{
         return tokens[current];
     }
+    //Check the end of file
     bool isEnd() {
         return check(EOS);
     }
@@ -31,7 +33,7 @@ class Parser {
         if (current == 0) return tokens[0];
         return tokens[current-1];
     }
-    //Check if the current token matches the given type, and advance if true
+    //Check if the current token matches the given type, and advance if so
     bool match(TokenType type) {
         if (check(type)) {
             advance();
@@ -44,7 +46,7 @@ class Parser {
         return (peek().getType() == type);
     }
 
-    //Calls error(TokenType,msg) if the given token does not match the current one
+    //Triggers error if the given token does not match the current one
     void consume(TokenType t, std::string msg) {
             // try{
                 if (!match(t)) error(msg);
@@ -55,8 +57,9 @@ class Parser {
             // }
     }
     void error(std::string msg) {
-        throw Error(peek(), msg);
+        throw ParseError(peek(), msg);
     }
+    //Synchronize when we found an error, following the panic mode error recovery
     void synchronize() {
         //while i didn't find the synch point(rightbrace or rightbracket or comma) continue consuming
         while (!isEnd()) {
@@ -65,18 +68,17 @@ class Parser {
         }
     }
 
-    //returns the valuenode, it consumes the current token
+    //Parses a value and returns the ValueNode (it consumes the current token)
     ValueNode* value() {
         auto v = new ValueNode();
-        if (peek().getType() == STRING || peek().getType() == NUMBER || peek().getType() == NIL || peek().getType() == TRUE || peek().getType() == FALSE) {
-            Token t = peek();
-            v->setToken(t);
+        if (check(STRING) || check(NUMBER) || check(NIL) || check(TRUE) || check(FALSE)) {
+            v->setToken(peek());
             advance();//Consume token
         }
         else {
-            if (peek().getType() == LEFT_BRACE)
+            if (check(LEFT_BRACE))
                 v->setObjectNode(object());
-            else if (peek().getType() == LEFT_BRACKET)
+            else if (check(LEFT_BRACKET))
                 v->setArrayNode(array());
             else
                 consume(NIL, "Unexpected value ");
@@ -84,25 +86,28 @@ class Parser {
         return v;
     }
 
+    //Parses an object and returns ObjectNode
     ObjectNode* object() {
         ObjectNode* ob;
         try{
             consume(LEFT_BRACE, "Expected {");
             //If the object is empty return new object with an empty list of values
             if (match(RIGHT_BRACE)) return new ObjectNode(std::vector<std::pair<std::string,ValueNode*>>());
+            //Else call members to get the values of the object
             ob = members();
             consume(RIGHT_BRACE, "Expected , or }");
-        }catch (Error e) {
+        }catch (Error& e) {
             std::cout << e.getMsg() << std::endl;
             synchronize();
         }
         return ob;
     }
+    //Helper method to get the members(a member is a key:value pair) contained inside an object, it returns ObjectNode
     ObjectNode* members() {
         auto mp = std::vector<std::pair<std::string,ValueNode*>>();
         do {
             consume(STRING, "Expected string key");
-            std::string lexeme = previous().getLexeme();//get the string value if we had consumed a string, else return nullptr
+            std::string lexeme = previous().getLexeme();
             consume(COLON, "Expected :");
             auto v = value();
             mp.push_back({lexeme, v});
@@ -110,6 +115,7 @@ class Parser {
         return new ObjectNode(mp);
     }
 
+    //Parses an array and returns ArrayNode
     ArrayNode* array() {
         ArrayNode* arr;
         try {
@@ -118,12 +124,13 @@ class Parser {
             if (match(RIGHT_BRACKET)) return new ArrayNode(std::vector<ValueNode*>());
             arr = elements();
             consume(RIGHT_BRACKET, "Expected , or ]");
-        }catch (Error e) {
+        }catch (Error& e) {
             std::cout << e.getMsg() << std::endl;
             synchronize();
         }
         return arr;
     }
+    //Helper method to get elements(elements are values seperated by commas) contained inside an array
     ArrayNode* elements() {
         std::vector<ValueNode*> values;
         do {
@@ -137,8 +144,9 @@ public:
     AstNode* parse() {
         auto root = value();
         try {
+            //To prevent having multiple roots we should have the EOS after the first value
             consume(EOS, "Expected end of file");
-        }catch (Error e) {
+        }catch (Error& e) {
             std::cout << e.getMsg() << std::endl;
         }
         if (Error::errors > 0) {

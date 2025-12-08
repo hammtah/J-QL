@@ -6,62 +6,17 @@
 #define JSON_PARSER_SCANNER_H
 #include <iostream>
 #include <ostream>
-#include <string>
 #include <vector>
 #include <cctype>
-
-enum TokenType {
-    COMMA,
-    COLON,
-    LEFT_BRACE,
-    RIGHT_BRACE,
-    LEFT_BRACKET,
-    RIGHT_BRACKET,
-    NUMBER,
-    STRING,
-    TRUE,
-    FALSE,
-    NIL,
-    EOS //end of text
-};
-
-std::string TokenTypes[]={"COMMA", "COLON", "LEFT_BRACE","RIGHT_BRACE",
-                        "LEFT_BRACKET", "RIGHT_BRACKET" "NUMBER", "STRING",
-                            "TRUE", "FALSE", "NIL", "EOS" };
-
-class Token {
-    TokenType type;
-    std::string lexeme;
-    int line;
-public:
-    Token():type(TokenType::EOS), lexeme(""), line(0){}
-    Token(TokenType _type, const std::string& _lexeme, int _line):type(_type), lexeme(_lexeme), line(_line){}
-    const std::string& getLexeme() const{return lexeme;}
-    TokenType getType() const{return type;}
-    Token& operator=(const Token& t) {
-        type = t.type;
-        lexeme = t.lexeme;
-        line = t.line;
-        return *this;
-    }
-    int getLine() {
-        return line;
-    }
-    friend std::ostream& operator<<(std::ostream& o, const Token& t);
-};
-
-std::ostream& operator<<(std::ostream& o, const Token& t) {
-    o << "Lexeme: " << t.lexeme << " | Type: " << TokenTypes[t.type] << " | Line: " << t.line << std::endl;
-    return o;
-}
+#include "Token.h"
 
 class Scanner {
-    std::string text;
+    std::string text; //Text to scan
     int start = 0;
     int current = 0;
     int line = 1;
     std::vector<Token> tokens;
-    //Add token to recognized tokens list
+    //Add token to recognized token list
     void addToken(TokenType _type, const std::string& _lexeme) {
         tokens.push_back(Token(_type, _lexeme, line));
     }
@@ -235,6 +190,8 @@ class Scanner {
 
     void error() {
         // std::cout << "Error at line " << line << std::endl;
+        //throw ScanningError(peek(), msg):Error;
+        //expected string but got current-start
     }
     char peek() const {
         if (isEnd()) return '\0';
