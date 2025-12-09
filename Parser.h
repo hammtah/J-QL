@@ -141,7 +141,7 @@ class Parser {
 
 public:
     Parser(std::vector<Token> _tokens):tokens(std::move(_tokens)){}
-    AstNode* parse() {
+    ValueNode* parse() {
         auto root = value();
         try {
             //To prevent having multiple roots we should have the EOS after the first value

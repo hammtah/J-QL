@@ -19,16 +19,16 @@ elements' -> ,elements | epsilon
 value -> string | object | array | number | "null" | "true" | "false"
 
 ## TODO 
+- [ ] Memory management(add destructors or smrt ptrs)
+- [ ] Complete grammar verfication(\u,etc), and test edge cases
 - [x] Error handling
+- [x] Add column to token
+- [x] Add lexical errors
+- [x] Add synchronization
 - [ ] Fix printing
 - [ ] Cmd line tool (json-parser file.json)
-- [ ] Memory management(add destructors or smrt ptrs)
 - [ ] Add performance enhancement using Cpp things
-- [ ] Complete grammar verfication(\u,etc), and test edge cases
 - [ ] Add features (from json to DOM, XML Or to a custom DataStructure)
-- [x] Add column to token
-- Add lexical errors
-- [x] Add synchronization
 - 
 ## Ideas & Improvements
 - I've appreciated so much the idea of having a tool that lets you communicate with a json file like you'll do with SQL in DBs, 
@@ -53,3 +53,19 @@ jparse file.json
 ```
 
 ## Roadmap 
+1. Define the Grammar for the Query language
+2. Make the scanner, parser
+3. Make the semantic analyzer
+4. Make helpers to manipulate json AST
+5. Implement the interpreter for the Query language
+6. Error handling
+7. Improvements
+
+| Func                                             | Days | Pilot | Done |
+|--------------------------------------------------|------|-------|------|
+| Define the Grammar for the Query language        | 2    |       | 0%   |
+| Make the scanner, parser                         | 2    |       | 0%   |
+| Make the semantic analyzer                       | 3    |       | 0%   |
+| Make helpers to manipulate json AST              | 4    |       | 0%   |
+| Implement the interpreter for the Query language | 4    |       | 0%   |
+| Error handling                                   | 2    |       | 0%   |
