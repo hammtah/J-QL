@@ -69,3 +69,17 @@ jparse file.json
 | Make helpers to manipulate json AST              | 4    |       | 0%   |
 | Implement the interpreter for the Query language | 4    |       | 0%   |
 | Error handling                                   | 2    |       | 0%   |
+
+
+extraction of fields array[5], object.user.id
+students.get(name, age).as("{Fullname, Age}")
+array filtering filter fields user["id"]->where(id>3)
+
+get data, get data with my specific form
+Filter strings using patterns (select name where name like 'ah*')
+Filter arrays
+Aggregations for arrays
+get multiple elements user[*].name or user.name
+Check existence of an element user.name? 
+make multiple filters students where age > 18 and name != "Ali"
+Sorting

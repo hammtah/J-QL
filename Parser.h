@@ -6,6 +6,8 @@
 #define JSON_PARSER_PARSER_H
 #include <string.h>
 #include <iostream>
+#include <unordered_map>
+
 #include "Scanner.h"
 #include "AstNodes.h"
 #include "Error.h"
@@ -92,7 +94,7 @@ class Parser {
         try{
             consume(LEFT_BRACE, "Expected {");
             //If the object is empty return new object with an empty list of values
-            if (match(RIGHT_BRACE)) return new ObjectNode(std::vector<std::pair<std::string,ValueNode*>>());
+            if (match(RIGHT_BRACE)) return new ObjectNode(std::unordered_map<std::string,ValueNode*>());
             //Else call members to get the values of the object
             ob = members();
             consume(RIGHT_BRACE, "Expected , or }");
@@ -104,13 +106,13 @@ class Parser {
     }
     //Helper method to get the members(a member is a key:value pair) contained inside an object, it returns ObjectNode
     ObjectNode* members() {
-        auto mp = std::vector<std::pair<std::string,ValueNode*>>();
+        auto mp = std::unordered_map<std::string,ValueNode*>();
         do {
             consume(STRING, "Expected string key");
             std::string lexeme = previous().getLexeme();
             consume(COLON, "Expected :");
             auto v = value();
-            mp.push_back({lexeme, v});
+            mp.insert({lexeme, v});
         }while (match(COMMA));
         return new ObjectNode(mp);
     }

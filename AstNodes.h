@@ -47,9 +47,9 @@ public:
 
 class ObjectNode:public AstNode {
     //An object contains members (key:value pairs)
-    std::vector<std::pair<std::string,ValueNode*>> members;
+    std::unordered_map<std::string,ValueNode*> members;
 public:
-    ObjectNode(std::vector<std::pair<std::string,ValueNode*>> _members):members(std::move(_members)){}
+    ObjectNode(std::unordered_map<std::string,ValueNode*> _members):members(std::move(_members)){}
 
     void show(int indent) const override{
         printIndent(indent);
