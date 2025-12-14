@@ -48,7 +48,22 @@ public:
         line = t.line;
         return *this;
     }
+    void show() const{
+        switch (type) {
+            case STRING:
+            case TRUE:
+            case FALSE:
+            case NIL:
+                std::cout << lexeme << std::endl;
+                break;
+            case NUMBER:
+                std::cout << std::stoi(lexeme) << std::endl;
+                break;
+
+        }
+    }
     friend std::ostream& operator<<(std::ostream& o, const Token& t);
+
 };
 
 std::ostream& operator<<(std::ostream& o, const Token& t) {

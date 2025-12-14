@@ -2,7 +2,7 @@
 {
 
   "user" :{
-    "id": 42,,
+    "id": 42,
     "name": "John Doe",
     "active": {
       "maybe": true,
@@ -10,11 +10,6 @@
       "maybe": true
     },
     "age": "twenty-five",
-    "roles": [
-      "admin",
-      "editor"
-    ],
-@
     "settings":{
       "theme": "dark",
       "notifications": {
@@ -23,7 +18,7 @@
       }
     }
 }
-  n
+
 
 
 

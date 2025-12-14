@@ -81,7 +81,8 @@ class Parser {
             if (check(LEFT_BRACE))
                 v->setObjectNode(object());
             else if (check(LEFT_BRACKET))
-                v->setArrayNode(array());
+                // v->setArrayNode(array());
+                return v;
             else
                 consume(NIL, "Unexpected value ");
         }
@@ -118,32 +119,32 @@ class Parser {
     }
 
     //Parses an array and returns ArrayNode
-    ArrayNode* array() {
-        ArrayNode* arr;
-        try {
-            consume(LEFT_BRACKET, "Expected [");
-            //if the array is empty return new array with an empty list of values
-            if (match(RIGHT_BRACKET)) return new ArrayNode(std::vector<ValueNode*>());
-            arr = elements();
-            consume(RIGHT_BRACKET, "Expected , or ]");
-        }catch (Error& e) {
-            std::cout << e.getMsg() << std::endl;
-            synchronize();
-        }
-        return arr;
-    }
-    //Helper method to get elements(elements are values seperated by commas) contained inside an array
-    ArrayNode* elements() {
-        std::vector<ValueNode*> values;
-        do {
-            values.push_back(value());
-        }while (match(COMMA));
-        return new ArrayNode(values);
-    }
+    // ArrayNode* array() {
+    //     ArrayNode* arr;
+    //     try {
+    //         consume(LEFT_BRACKET, "Expected [");
+    //         //if the array is empty return new array with an empty list of values
+    //         if (match(RIGHT_BRACKET)) return new ArrayNode(std::vector<AstNode*>());
+    //         arr = elements();
+    //         consume(RIGHT_BRACKET, "Expected , or ]");
+    //     }catch (Error& e) {
+    //         std::cout << e.getMsg() << std::endl;
+    //         synchronize();
+    //     }
+    //     return arr;
+    // }
+    // //Helper method to get elements(elements are values seperated by commas) contained inside an array
+    // ArrayNode* elements() {
+    //     std::vector<AstNode*> values;
+    //     do {
+    //         values.push_back(value());
+    //     }while (match(COMMA));
+    //     return new ArrayNode(values);
+    // }
 
 public:
     Parser(std::vector<Token> _tokens):tokens(std::move(_tokens)){}
-    ValueNode* parse() {
+    AstNode* parse() {
         auto root = value();
         try {
             //To prevent having multiple roots we should have the EOS after the first value
@@ -155,7 +156,7 @@ public:
             std::cout << Error::errors << " errors found" << std::endl;
             throw std::runtime_error("Parsing Error: Errors encountered during parsing");
         }
-        return root;
+        return root->getValue();
     }
 };
 #endif //JSON_PARSER_PARSER_H
