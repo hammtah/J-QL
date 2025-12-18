@@ -36,7 +36,7 @@ so you can get data, test data validity, and even filter or play with data. This
 can give you that (i guess) but very manually. 
 - So the tool is inspired somehow from 'jq', but it will be so simpler and have just the minimal that can be useful for someone who wants 
 to perform some basic data validation, testing, previewing, etc.
-- I think it will be an interactive kind of bash, we can make web version for showing AST later.
+- I think it will be an interactive kind of bash(REPL), we can make web version for showing AST later.
 - Later on we can also get inspired by PL/SQL and make it easier for developer so that he can make procedures, functions to automate 
 tests and previewing.
 - We can also add transformations from json to other things, like XML
@@ -83,3 +83,24 @@ get multiple elements user[*].name or user.name
 Check existence of an element user.name? 
 make multiple filters students where age > 18 and name != "Ali"
 Sorting
+## KIND OF SERIOUS ROADMAP
+### STEP 0: What should the language offers
+access value in objects using key
+access value in arrays using index
+chain access
+query return collection of values
+### STEP 1: Conception
+what is a query conceptually? 
+     a query is a sequence of navigation steps where each step takes a set of nodes(json AST nodes) as 
+input and produces a set of nodes as output(we've said set of nodes because of the future features like wildcards and filters)
+Choosing the style of the query language.
+     There are many styles (path-based, expression-based, function-based) but for simplicity we will go with path-based style, also 
+this mirrors the json tree structure, and also this feet with our conception of what is a query.
+#### Grammar design
+query-> step+
+step        -> field | array_index | object_index
+array_index -> "[" NUMBER "]"
+object_index-> "[" STRING "]"
+field       -> IDENTIFIER
+     
+Tokens : NUMBER, IDENTIFIER, STRING, LBRACKET, RBRACKET, DOT

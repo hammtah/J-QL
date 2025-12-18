@@ -1,0 +1,10 @@
+//
+// Created by taha on 12/18/25.
+//
+
+#ifndef JSON_PARSER_QUERYSCANNER_H
+#define JSON_PARSER_QUERYSCANNER_H
+class QueryScanner {
+//Tokens : NUMBER, IDENTIFIER, STRING, LBRACKET, RBRACKET, DOT
+};
+#endif //JSON_PARSER_QUERYSCANNER_H

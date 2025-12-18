@@ -2,8 +2,10 @@
 {
 
   "user" :{
-    "id": 42,,
+    "id": 42,
+    "Club of sport": "Real Madrid",
     "name": "John Doe",
+    "1st_year_of_study": "2025",
     "active": {
       "maybe": true,
       "maybe": true,
@@ -14,7 +16,6 @@
       "admin",
       "editor"
     ],
-@
     "settings":{
       "theme": "dark",
       "notifications": {
@@ -22,8 +23,9 @@
         "sms": false
       }
     }
-}
-  n
+},
+
+  "message": "Hello World!"
 
 
 
