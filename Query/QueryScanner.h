@@ -10,7 +10,7 @@
 #include <cctype>
 #include <iostream>
 #include <stdexcept>
-#include "Query/QueryToken.h"
+#include "QueryToken.h"
 
 class QueryScanner {
     std::string text; // Text to scan
@@ -93,7 +93,7 @@ class QueryScanner {
 
         // consume closing quote
         advance();
-        addToken(QueryTokenType::STRING, value);
+        addToken(QueryTokenType::QSTRING, value);
     }
 
     void parseNumber() {
@@ -120,7 +120,7 @@ class QueryScanner {
 
         // no fraction or exponent allowed in query numbers
         // do not consume '.'; it should be a DOT token
-        addToken(QueryTokenType::NUMBER, num);
+        addToken(QueryTokenType::QNUMBER, num);
     }
 
     void parseIdentifier() {
@@ -145,7 +145,7 @@ class QueryScanner {
             }
         }
 
-        addToken(QueryTokenType::IDENTIFIER, id);
+        addToken(QueryTokenType::QIDENTIFIER, id);
     }
 
     void scanToken() {
@@ -155,15 +155,15 @@ class QueryScanner {
         char c = peek();
         switch (c) {
             case '[':
-                addToken(QueryTokenType::LBRACKET, "[");
+                addToken(QueryTokenType::QLBRACKET, "[");
                 advance();
                 break;
             case ']':
-                addToken(QueryTokenType::RBRACKET, "]");
+                addToken(QueryTokenType::QRBRACKET, "]");
                 advance();
                 break;
             case '.':
-                addToken(QueryTokenType::DOT, ".");
+                addToken(QueryTokenType::QDOT, ".");
                 advance();
                 break;
             case '"':
@@ -200,7 +200,7 @@ public:
                 if (!isEnd()) advance();
             }
         }
-        tokens.emplace_back(QueryTokenType::EOS, "", line, 0);
+        tokens.emplace_back(QueryTokenType::QEOS, "", line, 0);
     }
 
     const std::vector<QueryToken>& getTokens() const { return tokens; }

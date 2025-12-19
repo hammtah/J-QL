@@ -9,13 +9,13 @@
 #include <ostream>
 
 enum QueryTokenType {
-    NUMBER,
-    IDENTIFIER,
-    STRING,
-    LBRACKET,
-    RBRACKET,
-    DOT,
-    EOS // end of stream
+    QNUMBER,
+    QIDENTIFIER,
+    QSTRING,
+    QLBRACKET,
+    QRBRACKET,
+    QDOT,
+    QEOS // end of stream
 };
 
 static const char* QueryTokenTypeNames[] = {

@@ -4,6 +4,7 @@
 #include "Reader.h"
 #include "Scanner.h"
 #include "string"
+#include "Query/QueryScanner.h"
 
 using namespace std;
 int main(int argc, char** argv) {
@@ -38,7 +39,10 @@ int main(int argc, char** argv) {
         std::cerr << e.what() << std::endl;
     }
 
-
+    //Testing the query parser
+    QueryScanner q("user[1].hobbies.first.Some[\"gamification\"]");
+    q.scanTokens();
+    q.printTokens();
 
     // if (root) root->show();
     return 0;
