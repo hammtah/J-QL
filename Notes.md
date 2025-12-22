@@ -69,6 +69,7 @@ jparse file.json
 | Make helpers to manipulate json AST              | 4    |       | 0%   |
 | Implement the interpreter for the Query language | 4    |       | 0%   |
 | Error handling                                   | 2    |       | 0%   |
+| Add Hints in cmd (docker-cli inspired)           |      |       |      |
 
 
 extraction of fields array[5], object.user.id
