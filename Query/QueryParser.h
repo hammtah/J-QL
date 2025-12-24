@@ -59,7 +59,7 @@ void consume(QueryTokenType t, std::string msg) {
 void error(std::string msg) {
     // throw ParseError(peek(), msg);
     std::cout << msg << std::endl;
-    exit(-1);
+    // exit(-1);
 }
 public:
     QueryParser(std::vector<QueryToken> _tokens):tokens(std::move(_tokens)){}
@@ -80,12 +80,11 @@ public:
             }else {
                 error("");
                 advance();
-
             }
 
         }
 
-        q.print();
+        // q.print();
 
         return q;
     }

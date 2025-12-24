@@ -15,6 +15,15 @@ public:
     static void printIndent(int indent) {
         for (int i = 0; i < indent; i++) std::cout << "  ";
     }
+    //Get an array's element
+    virtual AstNode* getElement(int index) {
+        return nullptr;
+    };
+    //Get an object member
+    virtual AstNode* getMember(std::string key){return nullptr;};
+    //Value node specific methods to get object and array
+    virtual ObjectNode* getObject(){return nullptr;}
+    virtual ArrayNode* getArray(){return nullptr;}
 
 };
 
@@ -28,7 +37,16 @@ class ValueNode:public AstNode {
     Kind k;
 public:
     ValueNode():k(NOTHING), object(nullptr), array(nullptr) {}
-
+    AstNode* getMember(std::string key) {
+        return nullptr;
+    }
+    //Getters
+    ObjectNode* getObject() {
+        return object;
+    }
+    ArrayNode* getArray() {
+        return array;
+    }
     //Setters
     void setObjectNode(ObjectNode* _o) {
         k = OBJECT;
@@ -50,7 +68,9 @@ class ObjectNode:public AstNode {
     std::unordered_map<std::string,ValueNode*> members;
 public:
     ObjectNode(std::unordered_map<std::string,ValueNode*> _members):members(std::move(_members)){}
-
+    AstNode* getMember(std::string key) override {
+        return members[key];
+    }
     void show(int indent) const override{
         printIndent(indent);
         std::cout << "{\n";
@@ -76,6 +96,10 @@ public:
         for (auto v: _elements) {
             elements.push_back(v);
         }
+    }
+    AstNode* getMember(std::string key){return nullptr;}
+    AstNode* getElement(int index) override {
+        return elements[index];
     }
     void show(int indent) const override {
         printIndent(indent);
@@ -114,5 +138,6 @@ void ValueNode::show(int indent) const {
     }
 }
 
+using NodeSet = std::vector<AstNode*>;
 
 #endif //JSON_PARSER_ASTNODES_H

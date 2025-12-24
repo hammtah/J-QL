@@ -4,6 +4,7 @@
 #include "Reader.h"
 #include "Scanner.h"
 #include "string"
+#include "Query/Evaluator.h"
 #include "Query/QueryParser.h"
 #include "Query/QueryScanner.h"
 
@@ -30,24 +31,27 @@ int main(int argc, char** argv) {
     // scanner.printTokens();
     Parser parser(scanner.getTokens());
     AstNode* root;
-    try {
-        auto end = std::chrono::high_resolution_clock::now();       // end timer
-        root = parser.parse();
-        auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-        cout << "\nScanning & Parsing Execution time: " << duration.count() << "ms" << endl;
-        if (root) root->show();
-    }catch (std::runtime_error e) {
-        std::cerr << e.what() << std::endl;
-    }
+    // try {
+    //     auto end = std::chrono::high_resolution_clock::now();       // end timer
+    root = parser.parse();
+    //     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+    //     cout << "\nScanning & Parsing Execution time: " << duration.count() << "ms" << endl;
+    //     // if (root) root->show();
+    // }catch (std::runtime_error e) {
+    //     std::cerr << e.what() << std::endl;
+    // }
 
     //Testing the query parser
-    QueryScanner q("user[1].hobbies.first.Some[\"gamification\"].friends[2].name");
+    QueryScanner q("user.friends[1].name");
     q.scanTokens();
-    q.printTokens();
+    // q.printTokens();
 
     QueryParser pp(q.getTokens());
-    pp.parse();
+    // auto ppp = pp.parse();
+    auto ppp = pp.parse();
 
+    QueryEvaluator qv;
+    qv.evaluate(ppp, root);
     // if (root) root->show();
     return 0;
 }
