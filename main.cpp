@@ -41,17 +41,17 @@ int main(int argc, char** argv) {
     //     std::cerr << e.what() << std::endl;
     // }
 
-    //Testing the query parser
-    QueryScanner q("user.friends[1].name");
-    q.scanTokens();
-    // q.printTokens();
-
-    QueryParser pp(q.getTokens());
-    // auto ppp = pp.parse();
-    auto ppp = pp.parse();
-
-    QueryEvaluator qv;
-    qv.evaluate(ppp, root);
+        std::string input;
+    while (input != "exit") {
+        std::cout << "$>";
+        std::getline(std::cin, input);
+        QueryScanner qs(input);
+        qs.scanTokens();
+        QueryParser qp(qs.getTokens());
+        auto query = qp.parse();
+        QueryEvaluator qe;
+        qe.evaluate(query, root);
+    }
     // if (root) root->show();
     return 0;
 }

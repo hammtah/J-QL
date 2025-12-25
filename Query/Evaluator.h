@@ -21,10 +21,7 @@ public:
             i->show();
         }
         return b;
-        // for (AstNode * i: *b) {
-        //     i->show();
-        // }
-        // std::cout << "hll";
+
     }
 };
 #endif //JSON_PARSER_EVALUATOR_H
