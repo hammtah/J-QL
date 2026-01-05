@@ -73,7 +73,10 @@ public:
                     q.insert(new ArrayIndexStep(atoi(previous().getLexeme().c_str())));
                 }else if (match(QueryTokenType::QSTRING)) {
                     q.insert(new ObjectIndexStep(previous().getLexeme()));
-                }else {
+                }else if (match(QueryTokenType::QSTAR)) {
+                    q.insert(new ArrayAllStep());
+                }
+                else {
                     error("");
                     advance();
                 }

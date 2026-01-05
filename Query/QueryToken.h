@@ -15,6 +15,7 @@ enum QueryTokenType {
     QLBRACKET,
     QRBRACKET,
     QDOT,
+    QSTAR,
     QEOS // end of stream
 };
 
@@ -25,6 +26,7 @@ static const char* QueryTokenTypeNames[] = {
     "LBRACKET",
     "RBRACKET",
     "DOT",
+    "QSTAR",
     "EOS"
 };
 

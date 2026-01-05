@@ -56,6 +56,31 @@ public:
     //     std::cout << index<< std::endl;
     // }
 };
+
+//get all elements from array [*]
+class ArrayAllStep: public Step {
+public:
+
+    NodeSet* apply(NodeSet* input)const {
+        NodeSet* output = new NodeSet();
+        if(input->empty()) return output;
+        for (AstNode* node: *input) {
+            if (node->getArray() != nullptr) {
+                auto elements = node->getArray()->getElements();
+                for (auto e: elements) {
+                    output->push_back(e);
+                }
+            }
+            else{}
+            //error, cannot extract element from a non array
+        }
+        return output;
+    }
+    // void show() const override{
+    //     std::cout << index<< std::endl;
+    // }
+};
+
 class ObjectIndexStep: public Step {
     std::string key;
 public:

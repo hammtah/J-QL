@@ -173,6 +173,10 @@ class QueryScanner {
                 // negative number
                 parseNumber();
                 break;
+            case '*':
+                addToken(QueryTokenType::QSTAR, "*");
+                advance();
+                break;
             default:
                 if (std::isdigit(static_cast<unsigned char>(c))) {
                     parseNumber();

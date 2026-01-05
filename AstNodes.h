@@ -101,6 +101,9 @@ public:
     AstNode* getElement(int index) override {
         return elements[index];
     }
+    std::vector<ValueNode*> getElements() {
+        return elements;
+    }
     void show(int indent) const override {
         printIndent(indent);
         std::cout << "[\n";

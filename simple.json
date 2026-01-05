@@ -1,34 +1,59 @@
-
-{
-
-  "user" :{
-    "id": 42,
-    "Club of sport": "Real Madrid",
-    "name": "John Doe",
-    "1st_year_of_study": "2025",
-    "active": {
-      "maybe": true,
-      "maybe": true,
-      "maybe": true
+[
+  {
+    "name": "John",
+    "age": 30,
+    "city": "New York",
+    "married": true,
+    "children": ["Sara", "Alex"],
+    "pets": null,
+    "date of birth": "1980-01-01",
+    "address": {
+      "street": "21 2nd Street",
+      "city": "New York",
+      "state": "NY",
+      "postalCode": 10021
     },
-    "age": "twenty-five",
-    "roles": [
-      "admin",
-      "editor"
+    "phoneNumbers": [
+      "+1-212-555-1234",
+      "+1-212-555-5678"
     ],
-    "settings":{
-      "theme": "dark",
-      "notifications": {
-        "email": true,
-        "sms": false
+    "experience":[
+      {
+        "company":"Microsoft",
+        "start": "2013-01",
+        "end": "2014-01",
+        "positions": ["Software Engineer", "Technical Lead", "Team Lead"]
+      },
+      {
+        "company":"Google",
+        "start": "2014-01",
+        "end": null,
+        "positions": ["Database Administrator"]
       }
-    }
-},
+    ]
+  },
+  {
+    "name": "Mary",
+    "age": 28,
+    "city": "Paris",
+    "married": false,
+    "children": ["Sara"],
+    "pets": ["dog", "cat"],
+    "address": null,
+    "phoneNumbers": [],
+    "experience": []
+  },
 
-  "message": "Hello World!"
+  {
+    "name": "Bob",
+    "age": 25,
+    "city": "Seattle",
+    "married": true,
+    "children": [],
+    "pets": ["cat"],
+    "address": null,
+    "phoneNumbers": [],
+    "experience": []
+  }
 
-
-
-}
-
-
+  ]
