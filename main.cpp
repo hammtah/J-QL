@@ -43,14 +43,17 @@ int main(int argc, char** argv) {
 
         std::string input;
     while (input != "exit") {
-        std::cout << "$>";
+        std::cout << "\n$>";
         std::getline(std::cin, input);
         QueryScanner qs(input);
         qs.scanTokens();
-        QueryParser qp(qs.getTokens());
-        auto query = qp.parse();
-        QueryEvaluator qe;
-        qe.evaluate(query, root);
+        vector<vector<QueryToken>> tt = qs.getTokens();
+        for (auto tokens:tt) {
+            QueryParser qp(tokens);
+            auto query = qp.parse();
+            QueryEvaluator qe;
+            qe.evaluate(query, root);
+        }
     }
     // if (root) root->show();
     return 0;

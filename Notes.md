@@ -105,3 +105,9 @@ object_index-> "[" STRING "]"
 field       -> IDENTIFIER
      
 Tokens : NUMBER, IDENTIFIER, STRING, LBRACKET, RBRACKET, DOT
+
+
+### TODO 
+- [ ] Add cmd autocompletion
+- [ ] Add Variables
+- [ ] fix printing

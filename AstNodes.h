@@ -72,7 +72,7 @@ public:
         return members[key];
     }
     void show(int indent) const override{
-        printIndent(indent);
+        // printIndent(indent);
         std::cout << "{\n";
 
         for (auto& [k, v] : members) {
@@ -105,7 +105,7 @@ public:
         return elements;
     }
     void show(int indent) const override {
-        printIndent(indent);
+        // printIndent(indent);
         std::cout << "[\n";
 
         for (auto v : elements) {
@@ -119,10 +119,11 @@ public:
 };
 
 void ValueNode::show(int indent) const {
-    printIndent(indent);
+    // printIndent(indent);
 
     switch (k) {
         case TERMINAL:
+            printIndent(indent);
             std::cout << value.getLexeme() << std::endl;
             break;
 

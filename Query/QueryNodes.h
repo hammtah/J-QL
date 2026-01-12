@@ -113,7 +113,7 @@ public:
     }
     NodeSet* apply(NodeSet* input) {
         NodeSet* output = input;
-        if(steps.empty()) return output;
+        if(steps.empty()) return new NodeSet();
         for (auto s: steps) {
         // Step* s = steps.front();
             output = s->apply(output);
