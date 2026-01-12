@@ -71,6 +71,15 @@ public:
     AstNode* getMember(std::string key) override {
         return members[key];
     }
+std::vector<std::string> getMembersKeys() {
+    std::vector<std::string> keys;
+    for (auto& [k, v] : members) {
+        keys.push_back(k);
+    }
+    return keys;
+}
+
+
     void show(int indent) const override{
         // printIndent(indent);
         std::cout << "{\n";

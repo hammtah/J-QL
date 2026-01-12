@@ -111,3 +111,11 @@ Tokens : NUMBER, IDENTIFIER, STRING, LBRACKET, RBRACKET, DOT
 - [ ] Add cmd autocompletion
 - [ ] Add Variables
 - [ ] fix printing
+
+### Cmd Autocompletion
+#### Static completion
+Input:
+- current line
+- cursor position
+Output:
+- list of possible completions

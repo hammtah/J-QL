@@ -7,7 +7,7 @@
 #include "Query/Evaluator.h"
 #include "Query/QueryParser.h"
 #include "Query/QueryScanner.h"
-
+#include "cmd/Autocomplete.h"
 using namespace std;
 int main(int argc, char** argv) {
     std::string path = "/home/taha/CLionProjects/json-parser/simple.json";
@@ -47,14 +47,29 @@ int main(int argc, char** argv) {
         std::getline(std::cin, input);
         QueryScanner qs(input);
         qs.scanTokens();
-        vector<vector<QueryToken>> tt = qs.getTokens();
-        for (auto tokens:tt) {
+        // vector<vector<QueryToken>> tt = qs.getTokens();
+        // for (auto tokens:tt) {
+        auto tokens = qs.getTokens();
             QueryParser qp(tokens);
             auto query = qp.parse();
             QueryEvaluator qe;
             qe.evaluate(query, root);
+        Autocomplete a ;
+        auto suggs = a.getSuggestions(input, root);
+        for (auto s: suggs) {
+            std::cout << s << std::endl;
         }
+        // }
     }
     // if (root) root->show();
     return 0;
+}
+
+void runJql() {
+    QueryScanner qs("input");
+    qs.scanTokens();
+    QueryParser qp(qs.getTokens());
+    auto query = qp.parse();
+    QueryEvaluator qe;
+    qe.evaluate(query, nullptr);
 }
