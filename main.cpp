@@ -9,6 +9,9 @@
 #include "Query/QueryScanner.h"
 #include "cmd/Autocomplete.h"
 using namespace std;
+// void test(std::string input, NodeSet* ev, std::vector<QueryToken> tokens) ;
+void suggest(std::string input, AstNode* root);
+
 int main(int argc, char** argv) {
     std::string path = "/home/taha/CLionProjects/json-parser/simple.json";
     if (argv[1]) path = argv[1];
@@ -53,23 +56,58 @@ int main(int argc, char** argv) {
             QueryParser qp(tokens);
             auto query = qp.parse();
             QueryEvaluator qe;
-            qe.evaluate(query, root);
-        Autocomplete a ;
-        auto suggs = a.getSuggestions(input, root);
-        for (auto s: suggs) {
-            std::cout << s << std::endl;
-        }
+            auto ev = qe.evaluate(query, root);
+        // test(input, ev, tokens);
+        suggest(input, root);
+        // Autocomplete a ;
+        // auto suggs = a.getSuggestions(input, root);
+        // for (auto s: suggs) {
+        //     std::cout << s << std::endl;
+        // }
         // }
     }
     // if (root) root->show();
     return 0;
 }
 
-void runJql() {
-    QueryScanner qs("input");
+//get suggestions based on the uncompleted word and the type of it's parent(object, array..)
+vector<string> getSuggestions(std::string input, NodeSet* result, std::vector<QueryToken> tokens) {
+    vector<string> suggestions;
+    //Get last element -1 because the last token is always EOF
+    auto beforeLast = tokens.at(tokens.size()-2);
+    auto beforeBeforeLast = tokens.at(tokens.size()-3);
+
+    if (beforeBeforeLast.getLexeme() == "." || beforeBeforeLast.getLexeme() == "[\"") {
+        std::vector<std::string> fields;
+        //Get all fields
+        for (auto r: *result) {
+            fields = r->getObject()->getMembersKeys();
+        }
+        //Get matching field
+        for (auto f: fields) {
+            if (f.starts_with(beforeLast.getLexeme())) {
+                suggestions.push_back(f);
+            }
+        }
+    }else if (beforeBeforeLast.getLexeme() == "[") {
+
+    }
+    return suggestions;
+}
+
+//parse the query and get suggestions
+void suggest(std::string input, AstNode* root) {
+    //Parse & Evaluate Query
+    QueryScanner qs(input);
     qs.scanTokens();
-    QueryParser qp(qs.getTokens());
+    auto tokens = qs.getTokens();
+    QueryParser qp(tokens);
     auto query = qp.parse();
     QueryEvaluator qe;
-    qe.evaluate(query, nullptr);
+    auto result = qe.evaluateForSuggestion(query, root);
+    //Get suggestions
+    auto suggestions = getSuggestions(input, result, tokens);
+    for (auto s:suggestions) {
+        std::cout << s << std::endl;
+    }
 }

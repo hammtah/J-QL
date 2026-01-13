@@ -69,6 +69,10 @@ class ObjectNode:public AstNode {
 public:
     ObjectNode(std::unordered_map<std::string,ValueNode*> _members):members(std::move(_members)){}
     AstNode* getMember(std::string key) override {
+        //Key not valid
+        if (members.find(key) == members.end()) {
+            return nullptr;
+        }
         return members[key];
     }
 std::vector<std::string> getMembersKeys() {

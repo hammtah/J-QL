@@ -29,6 +29,7 @@ public:
                 output->push_back(node->getObject()->getMember(id));
             }else {
                 //error, cannot extract field from a non object
+                output->push_back(nullptr);
             }
         }
         return output;
@@ -111,12 +112,30 @@ public:
     void insert(Step* s) {
         steps.push_back(s);
     }
+    //If the query is wrong, the result will be null
+    //example: [0].nam => result = null (no field named 'nam')
     NodeSet* apply(NodeSet* input) {
         NodeSet* output = input;
         if(steps.empty()) return new NodeSet();
         for (auto s: steps) {
         // Step* s = steps.front();
             output = s->apply(output);
+        }
+        return output;
+    }
+    //get the result of the last valid step(if the query is wrong the result will be the result of the valid part)
+    //example: [0].nam => result = the elements of [0]
+    NodeSet* applyLastValid(NodeSet* input) {
+        NodeSet* output = input;
+        if(steps.empty()) return new NodeSet();
+        for (auto s: steps) {
+            auto a = s->apply(output);
+            for (auto e: *a) {
+                if (e != nullptr) {
+                    output = a;
+                    break;
+                }
+            }
         }
         return output;
     }

@@ -14,16 +14,16 @@ class Autocomplete {
     public: std::vector<std::string> getSuggestions(std::string input, AstNode* root) {
         std::vector<std::string> suggs;
         auto result = eval(input, root);
-        //Object
+        //Get Object fields
         if( input.ends_with(".") || input.ends_with("[\"") ) {
             for (auto r: *result) {
                 auto fields = r->getObject()->getMembersKeys();
                 suggs = fields;
             }
         }
+        //Get Array indexes
         else if( input.ends_with("[") ){
             for (auto r: *result) {
-                // std::vector<int> v(r->getArray()->getElements().size());
                 auto size = r->getArray()->getElements().size();
                 for (int i = 0; i < size; i++) {
                     suggs.push_back(std::to_string(i));
@@ -45,4 +45,5 @@ private: NodeSet* eval(std::string input, AstNode* root) {
         return a;
     }
 };
+
 #endif //JSON_PARSER_AUTOCOMPLETE_H
