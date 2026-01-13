@@ -17,10 +17,9 @@ public:
         NodeSet* a = new NodeSet();
         a->push_back(root);
         NodeSet* b = q.apply(a);
-        // NodeSet* b = q.applyLastValid(a);
-        // for (auto i: *b) {
-        //     i->show();
-        // }
+        for (auto i: *b) {
+            i->show();
+        }
         return b;
     }
     //Evaluate while ignoring the last uncompleted word

@@ -8,11 +8,14 @@
 #include "Query/QueryParser.h"
 #include "Query/QueryScanner.h"
 #include "cmd/Autocomplete.h"
+#include <replxx.hxx>
 using namespace std;
 // void test(std::string input, NodeSet* ev, std::vector<QueryToken> tokens) ;
-void suggest(std::string input, AstNode* root);
-
+vector<string>  suggest(std::string input, AstNode* root);
+int startPos;
 int main(int argc, char** argv) {
+    replxx::Replxx rx;
+    rx.set_word_break_characters(" .[]\"");
     std::string path = "/home/taha/CLionProjects/json-parser/simple.json";
     if (argv[1]) path = argv[1];
     // Reader r("/home/taha/CLionProjects/json-parser/simple.json");
@@ -44,32 +47,43 @@ int main(int argc, char** argv) {
     //     std::cerr << e.what() << std::endl;
     // }
 
-        std::string input;
-    while (input != "exit") {
-        std::cout << "\n$>";
-        std::getline(std::cin, input);
-        QueryScanner qs(input);
+
+
+    rx.set_completion_callback(
+            // [root](std::string const& context, int& ctxLen) -> replxx::Replxx::completions_t {
+            [root](std::string const& context, int& ctxLen) -> replxx::Replxx::completions_t {
+            replxx::Replxx::completions_t completions;
+            auto suggs = suggest(context, root);
+            for (auto s : suggs) {
+                completions.emplace_back(s.data());
+            }
+            return completions;
+
+        }
+    );
+
+    while (true) {
+        char const* line = rx.input("json> ");
+        if (!line) break;
+
+        QueryScanner qs(line);
         qs.scanTokens();
         // vector<vector<QueryToken>> tt = qs.getTokens();
         // for (auto tokens:tt) {
         auto tokens = qs.getTokens();
-            QueryParser qp(tokens);
-            auto query = qp.parse();
-            QueryEvaluator qe;
-            auto ev = qe.evaluate(query, root);
-        // test(input, ev, tokens);
-        suggest(input, root);
-        // Autocomplete a ;
-        // auto suggs = a.getSuggestions(input, root);
-        // for (auto s: suggs) {
-        //     std::cout << s << std::endl;
+        QueryParser qp(tokens);
+        auto query = qp.parse();
+        QueryEvaluator qe;
+        qe.evaluate(query, root);
+
+        // string input(line);
+        // if (!input.empty()) {
+        rx.history_add(line);
         // }
-        // }
+
     }
-    // if (root) root->show();
     return 0;
 }
-
 //get suggestions based on the uncompleted word and the type of it's parent(object, array..)
 vector<string> getSuggestions(std::string input, NodeSet* result, std::vector<QueryToken> tokens) {
     vector<string> suggestions;
@@ -77,6 +91,7 @@ vector<string> getSuggestions(std::string input, NodeSet* result, std::vector<Qu
     auto beforeLast = tokens.at(tokens.size()-2);
     auto beforeBeforeLast = tokens.at(tokens.size()-3);
 
+    startPos = beforeBeforeLast.getColumn();
     if (beforeBeforeLast.getLexeme() == "." || beforeBeforeLast.getLexeme() == "[\"") {
         std::vector<std::string> fields;
         //Get all fields
@@ -96,7 +111,7 @@ vector<string> getSuggestions(std::string input, NodeSet* result, std::vector<Qu
 }
 
 //parse the query and get suggestions
-void suggest(std::string input, AstNode* root) {
+vector<string> suggest(std::string input, AstNode* root) {
     //Parse & Evaluate Query
     QueryScanner qs(input);
     qs.scanTokens();
@@ -107,7 +122,8 @@ void suggest(std::string input, AstNode* root) {
     auto result = qe.evaluateForSuggestion(query, root);
     //Get suggestions
     auto suggestions = getSuggestions(input, result, tokens);
-    for (auto s:suggestions) {
-        std::cout << s << std::endl;
-    }
+    // for (auto s:suggestions) {
+    //     std::cout << s << std::endl;
+    // }
+    return suggestions;
 }
