@@ -4,13 +4,17 @@
 
 #ifndef JSON_PARSER_ASTNODES_H
 #define JSON_PARSER_ASTNODES_H
+#include "cmd/SuggestionDTO.h"
 
-class ArrayNode;
 class ObjectNode;
 class ArrayNode;
+// class ArrayNode;
+
+// enum Kind{OBJECT, ARRAY, TERMINAL, NOTHING};
 
 class AstNode {
 public:
+    enum Kind{OBJECT, ARRAY, TERMINAL, NOTHING};
     virtual void show(int indent = 0)const=0;
     static void printIndent(int indent) {
         for (int i = 0; i < indent; i++) std::cout << "  ";
@@ -24,6 +28,7 @@ public:
     //Value node specific methods to get object and array
     virtual ObjectNode* getObject(){return nullptr;}
     virtual ArrayNode* getArray(){return nullptr;}
+    virtual int getKind(){return NOTHING;}
 
 };
 
@@ -33,7 +38,7 @@ class ValueNode:public AstNode {
     ObjectNode* object;
     ArrayNode* array;
     //Nothing means that valuenode does not contain anything
-    enum Kind{OBJECT, ARRAY, TERMINAL, NOTHING};
+    // enum Kind{OBJECT, ARRAY, TERMINAL, NOTHING};
     Kind k;
 public:
     ValueNode():k(NOTHING), object(nullptr), array(nullptr) {}
@@ -61,6 +66,10 @@ public:
         value = _t;
     }
     void show(int indent = 0)const override;
+
+    virtual int getKind() override {
+        return k;
+    }
 };
 
 class ObjectNode:public AstNode {
@@ -82,6 +91,9 @@ std::vector<std::string> getMembersKeys() {
     }
     return keys;
 }
+    std::unordered_map<std::string,ValueNode*> getMembers() {
+        return members;
+    }
 
 
     void show(int indent) const override{
@@ -98,6 +110,11 @@ std::vector<std::string> getMembersKeys() {
         std::cout << "}\n";
     }
 
+    virtual int getKind() override {
+        return OBJECT;
+    }
+
+    std::vector<SuggestionDTO> getSuggestions();
 
 };
 
@@ -129,6 +146,10 @@ public:
         std::cout << "]\n";
     }
 
+    virtual int getKind() override {
+        return ARRAY;
+    }
+
 };
 
 void ValueNode::show(int indent) const {
@@ -155,6 +176,25 @@ void ValueNode::show(int indent) const {
     }
 }
 
+//Get object's members with number of elements and type of each member
+std::vector<SuggestionDTO> ObjectNode::getSuggestions() {
+    std::vector<SuggestionDTO> suggs;
+    for (auto& [k, v] : members) {
+        SuggestionDTO dto;
+        dto.suggestion = k;//get the key
+        dto.type = static_cast<AstNode::Kind>(v->getKind());//get the type
+        //Get number of elements if the member is an array
+        if (v->getKind() == AstNode::ARRAY) {
+            dto.numberOfElements = v->getArray()->getElements().size();
+            // dto.numberOfElements = 0;
+        } else if (v->getKind() == AstNode::OBJECT) {
+            // dto.numberOfElements = 0;
+            dto.numberOfElements = v->getObject()->getMembers().size();
+        }
+        suggs.push_back(dto);
+    }
+    return suggs;
+}
 using NodeSet = std::vector<AstNode*>;
 
 #endif //JSON_PARSER_ASTNODES_H

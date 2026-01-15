@@ -14,7 +14,7 @@
 
 using namespace std;
 // void test(std::string input, NodeSet* ev, std::vector<QueryToken> tokens) ;
-vector<string>  suggest(std::string input, AstNode* root);
+vector<SuggestionDTO>  suggest(std::string input, AstNode* root);
 int startPos;
 int main(int argc, char** argv) {
     replxx::Replxx rx;
@@ -58,7 +58,7 @@ int main(int argc, char** argv) {
             replxx::Replxx::completions_t completions;
             auto suggs = suggest(context, root);
             for (auto s : suggs) {
-                completions.emplace_back(s.data());
+                completions.emplace_back(s.toString());
             }
             return completions;
 
@@ -96,8 +96,8 @@ bool is_digits(const std::string &str) {
 }
 
 //get suggestions based on the uncompleted word and the type of it's parent(object, array..)
-vector<string> getSuggestions(std::string input, NodeSet* result, std::vector<QueryToken> tokens) {
-    vector<string> suggestions;
+vector<SuggestionDTO> getSuggestions(std::string input, NodeSet* result, std::vector<QueryToken> tokens) {
+    vector<SuggestionDTO> suggestions;
     //Get last element -1 because the last token is always EOF
     auto beforeLast = tokens.at(tokens.size()-2);//uncompleted word
     auto beforeBeforeLast = tokens.at(tokens.size()-3);//delimiter
@@ -105,15 +105,23 @@ vector<string> getSuggestions(std::string input, NodeSet* result, std::vector<Qu
     startPos = beforeBeforeLast.getColumn();
 
     if (beforeBeforeLast.getLexeme() == "." || beforeBeforeLast.getLexeme() == "[\"") {
-        std::vector<std::string> fields;
+        // std::vector<std::string> fields;
+        std::vector<SuggestionDTO> fields;
         //Get all fields
         for (auto r: *result) {
-            auto keys = r->getObject()->getMembersKeys();
-            fields.insert(fields.end(), keys.begin(), keys.end());
+            // auto keys = r->getObject()->getMembersKeys();
+            auto suggestionsDTO = r->getObject()->getSuggestions();
+            // std::vector<std::string> keys;
+            // for (auto dto: suggestionsDTO) {
+            //     keys.push_back(dto.suggestion);
+            // }
+            // fields.insert(fields.end(), keys.begin(), keys.end());
+            fields.insert(fields.end(), suggestionsDTO.begin(), suggestionsDTO.end());
+            //new suggestion(key, kind, numberOfElements);
         }
         //Get matching field
         for (auto f: fields) {
-            if (f.starts_with(beforeLast.getLexeme())) {
+            if (f.suggestion.starts_with(beforeLast.getLexeme())) {
                 //TODO: CHECK FOR DUPLICATES
                 suggestions.push_back(f);
             }
@@ -126,14 +134,16 @@ vector<string> getSuggestions(std::string input, NodeSet* result, std::vector<Qu
     // }else if (beforeLast.getLexeme() == "\"") {
     //     suggestions.push_back("]");
     // }
-    //get suggestions for a normal word (without delimiters)
+    //get suggestions for a normal word (without delimiters) so there are no string matching
     else {
-        std::vector<std::string> fields;
+        std::vector<SuggestionDTO> fields;
         //Get all fields
         for (auto r: *result) {
             if (r->getObject() != nullptr) {
-                auto keys = r->getObject()->getMembersKeys();
-                fields.insert(fields.end(), keys.begin(), keys.end());
+                // auto keys = r->getObject()->getMembersKeys();
+                // fields.insert(fields.end(), keys.begin(), keys.end());
+                auto suggestionsDTO = r->getObject()->getSuggestions();
+                fields.insert(fields.end(), suggestionsDTO.begin(), suggestionsDTO.end());
             }
         }
         suggestions = fields;
@@ -142,7 +152,7 @@ vector<string> getSuggestions(std::string input, NodeSet* result, std::vector<Qu
 }
 
 //parse the query and get suggestions
-vector<string> suggest(std::string input, AstNode* root) {
+vector<SuggestionDTO> suggest(std::string input, AstNode* root) {
     //Parse & Evaluate Query
     QueryScanner qs(input);
     qs.scanTokens();
