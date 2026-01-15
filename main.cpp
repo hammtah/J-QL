@@ -58,7 +58,7 @@ int main(int argc, char** argv) {
             replxx::Replxx::completions_t completions;
             auto suggs = suggest(context, root);
             for (auto s : suggs) {
-                completions.emplace_back(s.toString());
+                completions.emplace_back(s.toString(), s.color);
             }
             return completions;
 

@@ -108,10 +108,13 @@ Tokens : NUMBER, IDENTIFIER, STRING, LBRACKET, RBRACKET, DOT
 
 
 ### TODO 
-- [ ] Add cmd autocompletion
+- [x] Add cmd autocompletion
+     - needs fixes
 - [ ] Add Variables
 - [ ] fix printing
-
+- [ ]  show type of the suggestion
+- [ ]  show number of elements of a suggestion
+- [ ] add error handling
 ### Cmd Autocompletion
 #### Static completion
 Input:
