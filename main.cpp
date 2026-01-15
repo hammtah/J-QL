@@ -9,6 +9,9 @@
 #include "Query/QueryScanner.h"
 #include "cmd/Autocomplete.h"
 #include <replxx.hxx>
+#include <algorithm>
+#include <cctype>
+
 using namespace std;
 // void test(std::string input, NodeSet* ev, std::vector<QueryToken> tokens) ;
 vector<string>  suggest(std::string input, AstNode* root);
@@ -84,28 +87,56 @@ int main(int argc, char** argv) {
     }
     return 0;
 }
+
+//Check if a string is a number
+bool is_digits(const std::string &str) {
+    return std::all_of(str.begin(), str.end(), [](unsigned char c) {
+        return ::isdigit(c);
+    });
+}
+
 //get suggestions based on the uncompleted word and the type of it's parent(object, array..)
 vector<string> getSuggestions(std::string input, NodeSet* result, std::vector<QueryToken> tokens) {
     vector<string> suggestions;
     //Get last element -1 because the last token is always EOF
-    auto beforeLast = tokens.at(tokens.size()-2);
-    auto beforeBeforeLast = tokens.at(tokens.size()-3);
+    auto beforeLast = tokens.at(tokens.size()-2);//uncompleted word
+    auto beforeBeforeLast = tokens.at(tokens.size()-3);//delimiter
 
     startPos = beforeBeforeLast.getColumn();
+
     if (beforeBeforeLast.getLexeme() == "." || beforeBeforeLast.getLexeme() == "[\"") {
         std::vector<std::string> fields;
         //Get all fields
         for (auto r: *result) {
-            fields = r->getObject()->getMembersKeys();
+            auto keys = r->getObject()->getMembersKeys();
+            fields.insert(fields.end(), keys.begin(), keys.end());
         }
         //Get matching field
         for (auto f: fields) {
             if (f.starts_with(beforeLast.getLexeme())) {
+                //TODO: CHECK FOR DUPLICATES
                 suggestions.push_back(f);
             }
         }
-    }else if (beforeBeforeLast.getLexeme() == "[") {
-
+    }
+    // else if (beforeBeforeLast.getLexeme() == "[") {
+    // }
+    // else if (is_digits(beforeLast.getLexeme())) {
+        // suggestions.push_back("]");
+    // }else if (beforeLast.getLexeme() == "\"") {
+    //     suggestions.push_back("]");
+    // }
+    //get suggestions for a normal word (without delimiters)
+    else {
+        std::vector<std::string> fields;
+        //Get all fields
+        for (auto r: *result) {
+            if (r->getObject() != nullptr) {
+                auto keys = r->getObject()->getMembersKeys();
+                fields.insert(fields.end(), keys.begin(), keys.end());
+            }
+        }
+        suggestions = fields;
     }
     return suggestions;
 }
