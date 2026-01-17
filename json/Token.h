@@ -22,7 +22,7 @@ enum TokenType {
 };
 
 //Helper array to print out the token
-std::string TokenTypes[]={"COMMA", "COLON", "LEFT_BRACE","RIGHT_BRACE",
+inline std::string TokenTypes[]={"COMMA", "COLON", "LEFT_BRACE","RIGHT_BRACE",
                         "LEFT_BRACKET", "RIGHT_BRACKET" "NUMBER", "STRING",
                             "TRUE", "FALSE", "NIL", "EOS" };
 
@@ -51,8 +51,8 @@ public:
     friend std::ostream& operator<<(std::ostream& o, const Token& t);
 };
 
-std::ostream& operator<<(std::ostream& o, const Token& t) {
-    o << "Lexeme: " << t.lexeme << " | Type: " << TokenTypes[t.type] << " | Line: " << t.line << std::endl;
+inline std::ostream& operator<<(std::ostream& o, const Token& t) {
+    o << "Lexeme: " << t.lexeme << " | Type: " << TokenTypes[t.type] << " | Line: " << t.line << '\n';
     return o;
 }
 

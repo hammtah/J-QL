@@ -6,7 +6,7 @@
 #define JSON_PARSER_ERROR_H
 
 #include <sstream>
-#include "Token.h"
+#include "json/Token.h"
 
 class Error: public std::exception {
 protected:
@@ -20,7 +20,7 @@ public:
         return tmp.c_str();
     }
 };
-int Error::errors = 0;
+inline int Error::errors = 0;
 
 class ParseError : public Error {
     Token t;

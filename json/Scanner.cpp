@@ -1,34 +1,21 @@
 //
-// Created by taha on 11/28/25.
+// Created by taha on 1/16/26.
 //
 
-#ifndef JSON_PARSER_SCANNER_H
-#define JSON_PARSER_SCANNER_H
-#include <iostream>
-#include <ostream>
-#include <vector>
-#include <cctype>
 
-#include "Error.h"
-#include "Token.h"
+#include "Scanner.h"
 
-class Scanner {
-    std::string text; //Text to scan
-    int start = 0;
-    int current = 0;
-    int line = 1;
-    int column = 1;
-    std::vector<Token> tokens;
+
     //Add token to recognized token list
-    void addToken(TokenType _type, const std::string& _lexeme) {
+    void Scanner::addToken(TokenType _type, const std::string& _lexeme) {
         tokens.push_back(Token(_type, _lexeme, line, column));
     }
     //Check the end of file
-    bool isEnd() const {
+    bool Scanner::isEnd() const {
         return current >= text.size();
     }
     //Ignore spaces and increments line number
-    void ignoreSpaces() {
+    void Scanner::ignoreSpaces() {
         while (isspace(peek()) && !isEnd()) {
             if (peek() == '\n') {
                 line++;
@@ -38,7 +25,7 @@ class Scanner {
         start = current;
     }
 
-    void parseString() {
+    void Scanner::parseString() {
         std::string temp ;//store the string without escaping chars
         advance();
         while (peek() != '"' && !isEnd()) {
@@ -67,7 +54,7 @@ class Scanner {
         advance(); //jump the "
     }
 
-    void parseNum() {
+    void Scanner::parseNum() {
             std::string num;
 
             // optional minus
@@ -118,10 +105,10 @@ class Scanner {
     }
 
     //Check if a keyword(true,false,null) has reached its end
-    bool endsKeyword(const std::string& keyword) const{
+    bool Scanner::endsKeyword(const std::string& keyword) const{
         return ( (current + keyword.length() >= text.size()) || ( text[current + keyword.length()]==',' || text[current + keyword.length()]==']' || text[current + keyword.length()]=='}' || isspace(text[current + keyword.length()])) );
     }
-    void scanToken() {
+    void Scanner::scanToken() {
         ignoreSpaces();
         switch (peek()) {
             case '{' :
@@ -195,28 +182,27 @@ class Scanner {
 
     }
 
-    void error() {
+    void Scanner::error() {
         throw ScannError(peek(), line, column);
         // std::cout << "Error at line " << line << std::endl;
         //throw ScanningError(peek(), msg):Error;
         //expected string but got current-start
     }
-    char peek() const {
+    char Scanner::peek() const {
         if (isEnd()) return '\0';
         return text[current];
     }
-    void advance(int i=1) {
+    void Scanner::advance(int i) {
         current+=i;
         incrementColumn();
     }
-    void incrementColumn() {
+    void Scanner::incrementColumn() {
         (peek() == '\n') ? column = 1 : column++;
     }
-public:
 
-    Scanner(std::string _text):text(std::move(_text)){}
+    Scanner::Scanner(std::string _text):text(std::move(_text)){}
 
-    void scanTokens() {
+    void Scanner::scanTokens() {
         while (!isEnd()) {
             start = current;
             try {
@@ -229,12 +215,10 @@ public:
         tokens.push_back(Token(TokenType::EOS, "", line, 0));
     }
 
-    const std::vector<Token>& getTokens() const{return tokens;}
+    const std::vector<Token>& Scanner::getTokens() const{return tokens;}
 
-    void printTokens() {
+    void Scanner::printTokens() {
         for (auto& t: tokens) {
             std::cout << t;
         }
     }
-};
-#endif //JSON_PARSER_SCANNER_H

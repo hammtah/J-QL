@@ -35,7 +35,7 @@ public:
                 // typeStr = "";
                 // typeStrEnd = "";
                 numberOfElementsString = "";
-                color = replxx::Replxx::Color::BLACK;
+                color = replxx::Replxx::Color::DEFAULT;
                 break;
         }
         return suggestion + typeStr + numberOfElementsString + typeStrEnd;

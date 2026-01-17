@@ -1,8 +1,12 @@
 #include <iostream>
+// #include "json/AstNodes.h"
+// #include "json/AstNodes.cpp"
+#include "json/Parser.h"
+// #include "json/Parser.cpp"
+#include "json/Reader.h"
+#include "json/Scanner.h"
 
-#include "Parser.h"
-#include "Reader.h"
-#include "Scanner.h"
+
 #include "string"
 #include "Query/Evaluator.h"
 #include "Query/QueryParser.h"

@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "../AstNodes.h"
+#include "../json/AstNodes.h"
 
 class Autocomplete {
     public: std::vector<std::string> getSuggestions(std::string input, AstNode* root) {

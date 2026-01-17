@@ -8,7 +8,7 @@
 #include <ostream>
 
 #include "QueryNodes.h"
-#include "../AstNodes.h"
+#include "../json/AstNodes.h"
 
 class QueryEvaluator {
 public:
