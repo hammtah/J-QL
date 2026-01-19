@@ -19,7 +19,7 @@ enum QueryTokenType {
     QEOS // end of stream
 };
 
-static const char* QueryTokenTypeNames[] = {
+inline static const char* QueryTokenTypeNames[] = {
     "NUMBER",
     "IDENTIFIER",
     "STRING",

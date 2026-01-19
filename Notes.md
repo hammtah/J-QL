@@ -115,6 +115,11 @@ Tokens : NUMBER, IDENTIFIER, STRING, LBRACKET, RBRACKET, DOT
 - [ ]  show type of the suggestion
 - [ ]  show number of elements of a suggestion
 - [ ] add error handling
+- [ ] refactor code(RAI, design paterns, documentation&comments)
+### TOLEARN
+fix polymorphism
+RAI
+DP
 ### Cmd Autocompletion
 #### Static completion
 Input:
