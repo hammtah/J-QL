@@ -74,8 +74,8 @@ public:
         qs.scanTokens();
         QueryParser qp(qs.getTokens());
         auto query = qp.parse();
-        QueryEvaluator qe;
-        auto a = qe.evaluate(query, root);
+        std::unique_ptr<IQueryEvaluator> qe = std::make_unique<DefaultQueryEvaluator>();
+        auto a = qe->evaluate(query, root);
         return a;
     }
     //parse the query and get suggestions
@@ -86,10 +86,9 @@ public:
             auto tokens = qs.getTokens();
             QueryParser qp(tokens);
             auto query = qp.parse();
-            QueryEvaluator qe;
-            auto result = qe.evaluateForSuggestion(query, root);
+            std::unique_ptr<IQueryEvaluator> qe = std::make_unique<SuggestionQueryEvaluator>();
+            auto result = qe->evaluate(query, root);
             //Get suggestions
-            // auto suggestions = getSuggestions(input, result, tokens);
             auto suggestions = getSuggestions(input, result, tokens);
             // for (auto s:suggestions) {
             //     std::cout << s << std::endl;

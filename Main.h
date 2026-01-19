@@ -70,8 +70,8 @@ class Main {
         auto tokens = qs.getTokens();
         QueryParser qp(tokens);
         auto query = qp.parse();
-        QueryEvaluator qe;
-        qe.evaluate(query, root);
+        std::unique_ptr<IQueryEvaluator> qe = std::make_unique<DefaultQueryEvaluator>();
+        qe->evaluate(query, root);
     }
 
 public:
