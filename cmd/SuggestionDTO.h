@@ -12,6 +12,8 @@
 
 class SuggestionDTO {
 public:
+    // virtual ~SuggestionDTO() = default;
+    //  SuggestionDTO(){};
     std::string suggestion;
     int type; // enum Kind{OBJECT, ARRAY, TERMINAL, NOTHING};
     int numberOfElements;
@@ -39,7 +41,6 @@ public:
                 break;
         }
         return suggestion + typeStr + numberOfElementsString + typeStrEnd;
-        return suggestion;
     }
 };
 #endif //JSON_PARSER_SUGGESTIONDTO_H

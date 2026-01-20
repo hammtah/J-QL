@@ -22,7 +22,7 @@ class DefaultQueryEvaluator : public IQueryEvaluator {
         a->push_back(root);
         NodeSet* b = q.apply(a);
         for (auto i: *b) {
-            i->show();
+            if (i) i->show();
         }
         return b;
     }

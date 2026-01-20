@@ -10,7 +10,7 @@
         if(input->empty()) return output;
         for (AstNode* node: *input) {
             //The FieldStep get elements just from objects, so we should extract the object from the node
-            if (node->getObject() != nullptr) {
+            if ((node != nullptr) && (node->getObject() != nullptr)) {
                 output->push_back(node->getObject()->getMember(id));
             }else {
                 //error, cannot extract field from a non object
@@ -61,7 +61,12 @@
         for (AstNode* node: *input) {
             //The FieldStep get elements just from objects, so we should extract the object from the node
             if (node->getObject() != nullptr) {
-                output->push_back(node->getObject()->getMember(key));
+                //get the whole object if key is empty(select the parent object of the json file)
+                if (key.empty()) {
+                    output->push_back(node);
+                }else {
+                    output->push_back(node->getObject()->getMember(key));
+                }
             }else {
                 //error, cannot extract field from a non object
             }

@@ -74,7 +74,11 @@ void QueryParser::error(std::string msg) {
                     error("");
                     advance();
                 }
-            }else {
+            }else if (match(QueryTokenType::QDOT)) {
+                //if the json file has an object at the root, then we need to select the whole object
+                q.insert(new ObjectIndexStep(""));
+            }
+            else {
                 error("");
                 advance();
             }

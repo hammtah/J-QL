@@ -10,6 +10,7 @@
 
 #include "../json/AstNodes.h"
 #include <vector>
+#include<unordered_set>
 
 class Autocomplete {
     //get suggestions based on the uncompleted word and the type of it's parent(object, array..)
@@ -18,28 +19,23 @@ class Autocomplete {
         //Get last element -1 because the last token is always EOF
         auto beforeLast = tokens.at(tokens.size()-2);//uncompleted word
         auto beforeBeforeLast = tokens.at(tokens.size()-3);//delimiter
-
-        // startPos = beforeBeforeLast.getColumn();
+        std::unordered_set<std::string> seen;
 
         if (beforeBeforeLast.getLexeme() == "." || beforeBeforeLast.getLexeme() == "[\"") {
-            // std::vector<std::string> fields;
             std::vector<SuggestionDTO> fields;
             //Get all fields
             for (auto r: *result) {
-                // auto keys = r->getObject()->getMembersKeys();
                 auto suggestionsDTO = r->getObject()->getSuggestions();
-                // std::vector<std::string> keys;
-                // for (auto dto: suggestionsDTO) {
-                //     keys.push_back(dto.suggestion);
-                // }
-                // fields.insert(fields.end(), keys.begin(), keys.end());
-                fields.insert(fields.end(), suggestionsDTO.begin(), suggestionsDTO.end());
-                //new suggestion(key, kind, numberOfElements);
+                //Insert the suggestion if it does not exist
+                for (const auto& dto : suggestionsDTO) {
+                    if (seen.insert(dto.suggestion).second) {//field does not exist
+                        fields.push_back(dto);
+                    }
+                }
             }
             //Get matching field
             for (auto f: fields) {
                 if (f.suggestion.starts_with(beforeLast.getLexeme())) {
-                    //TODO: CHECK FOR DUPLICATES
                     suggestions.push_back(f);
                 }
             }
@@ -60,7 +56,12 @@ class Autocomplete {
                     // auto keys = r->getObject()->getMembersKeys();
                     // fields.insert(fields.end(), keys.begin(), keys.end());
                     auto suggestionsDTO = r->getObject()->getSuggestions();
-                    fields.insert(fields.end(), suggestionsDTO.begin(), suggestionsDTO.end());
+                    // fields.insert(fields.end(), suggestionsDTO.begin(), suggestionsDTO.end());
+                    for (const auto& dto : suggestionsDTO) {
+                        if (seen.insert(dto.suggestion).second) {//field does not exist
+                            fields.push_back(dto);
+                        }
+                    }
                 }
             }
             suggestions = fields;

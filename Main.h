@@ -82,12 +82,14 @@ public:
     int main() {
         while (true) {
             char const* line = rx.input("json> ");
-            if (!line) break;
-            evaluateMain(line);
-            // string input(line);
-            // if (!input.empty()) {
-            rx.history_add(line);
-            // }
+            if (line && line[0] != '\0') {
+                evaluateMain(line);
+                // string input(line);
+                // if (!input.empty()) {
+                rx.history_add(line);
+                // }
+            }else {
+            }
         }
         return 0;
     }
