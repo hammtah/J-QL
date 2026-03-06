@@ -1,0 +1,73 @@
+{
+  "players": [
+    {
+      "player": "Steve",
+      "level": 12,
+      "experience": 3487,
+      "location": { "world": "Overworld", "x": 102.5, "y": 64, "z": -230.2 },
+      "inventory": [
+        { "item": "Diamond Sword", "type": "weapon", "damage": 10, "enchants": ["Sharpness V"] },
+        { "item": "Iron Pickaxe", "type": "tool", "power": 6, "durability": 142 },
+        { "item": "Wooden Sword", "type": "weapon", "damage": 3 },
+        { "item": "Golden Apple", "type": "food", "heal": 8, "count": 2 },
+        { "item": "Bow", "type": "weapon", "damage": 6, "enchants": ["Power II"], "arrows": 64 },
+        { "item": "Arrow", "type": "ammo", "count": 128 },
+        { "item": "Torch", "type": "utility", "count": 32 },
+        { "item": "Cobblestone", "type": "block", "count": 256 }
+      ],
+      "armor": {
+        "helmet": { "item": "Iron Helmet", "defense": 2 },
+        "chestplate": { "item": "Diamond Chestplate", "defense": 8, "enchants": ["Protection IV"] },
+        "leggings": { "item": "Iron Leggings", "defense": 6 },
+        "boots": { "item": "Leather Boots", "defense": 1, "enchants": ["Feather Falling II"] }
+      },
+      "achievements": ["First Blood", "Miner 100", "Builder"],
+      "settings": { "difficulty": "normal", "gamemode": "survival", "sound": true },
+      "lastLogin": "2026-01-22T10:15:00Z"
+    },
+    {
+      "player": "Alex",
+      "level": 8,
+      "experience": 1890,
+      "location": { "world": "Nether", "x": -12.0, "y": 54, "z": 88.3 },
+      "inventory": [
+        { "item": "Iron Axe", "type": "weapon", "damage": 7, "durability": 210 },
+        { "item": "Stone Pickaxe", "type": "tool", "power": 3, "durability": 45 },
+        { "item": "Cooked Porkchop", "type": "food", "heal": 6, "count": 5 },
+        { "item": "Torch", "type": "utility", "count": 16 },
+        { "item": "Cobblestone", "type": "block", "count": 64 }
+      ],
+      "armor": {
+        "helmet": { "item": "Leather Cap", "defense": 1 },
+        "chestplate": { "item": "Iron Chestplate", "defense": 6 },
+        "leggings": { "item": "Leather Pants", "defense": 1 },
+        "boots": { "item": "Iron Boots", "defense": 2 }
+      },
+      "achievements": ["Explorer"],
+      "settings": { "difficulty": "hard", "gamemode": "survival", "sound": false },
+      "lastLogin": "2026-01-20T08:40:00Z"
+    },
+    {
+      "player": "Maya",
+      "level": 20,
+      "experience": 9720,
+      "location": { "world": "Overworld", "x": 450.0, "y": 70, "z": -12.5 },
+      "inventory": [
+        { "item": "Enchanted Bow", "type": "weapon", "damage": 9, "enchants": ["Power V", "Unbreaking III"], "arrows": 200 },
+        { "item": "Netherite Sword", "type": "weapon", "damage": 12, "enchants": ["Sharpness V", "Looting III"] },
+        { "item": "Ender Pearl", "type": "utility", "count": 16 },
+        { "item": "Golden Apple", "type": "food", "heal": 8, "count": 5 },
+        { "item": "Building Blocks", "type": "block", "count": 512 }
+      ],
+      "armor": {
+        "helmet": { "item": "Netherite Helmet", "defense": 4, "enchants": ["Protection IV"] },
+        "chestplate": { "item": "Netherite Chestplate", "defense": 10, "enchants": ["Protection IV", "Thorns II"] },
+        "leggings": { "item": "Netherite Leggings", "defense": 8 },
+        "boots": { "item": "Netherite Boots", "defense": 4, "enchants": ["Feather Falling IV"] }
+      },
+      "achievements": ["Champion", "Dragon Slayer", "Architect"],
+      "settings": { "difficulty": "normal", "gamemode": "adventure", "sound": true },
+      "lastLogin": "2026-01-22T12:05:00Z"
+    }
+  ]
+}

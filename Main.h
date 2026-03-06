@@ -20,7 +20,7 @@
 class Main {
     //Check if a string is a number
         replxx::Replxx rx;
-        std::string path = "/home/taha/CLionProjects/json-parser/simple.json";
+        std::string path;
         std::vector<std::string> tokens = {"COMMA", "COLON", "LEFTBRACE", "RIGHTBRACE", "LEFTBRACKET", "RIGHTBRACKET", "NUMBER", "STRING", "TRUE", "FALSE", "NIL", "EOS"};
         Reader r;
         AstNode* root;
@@ -75,7 +75,7 @@ class Main {
     }
 
 public:
-    Main() : r(path), root(nullptr) {
+    explicit Main(const std::string& inputPath) : path(inputPath), r(path), root(nullptr) {
         bootstrap();
     }
 
