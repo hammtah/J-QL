@@ -28,6 +28,9 @@ class Scanner {
     void ignoreSpaces() ;
     void parseString();
     void parseNum();
+    bool parseHexDigit(unsigned int& value);
+    bool parseUnicodeEscape(std::string& out);
+    static void appendUtf8(std::string& out, unsigned int codepoint);
     //Check if a keyword(true,false,null) has reached its end
     bool endsKeyword(const std::string& keyword) const;
     void scanToken();

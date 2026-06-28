@@ -1,5 +1,6 @@
 #include "AstNodes.h"
 #include <algorithm>
+#include <iomanip>
 
 namespace {
     void writeIndent(std::ostream& os, int indent) {
@@ -8,10 +9,50 @@ namespace {
         }
     }
 
+    void writeEscaped(std::ostream& os, const std::string& s) {
+        os << '"';
+        for (unsigned char c : s) {
+            switch (c) {
+                case '"':
+                    os << "\\\"";
+                    break;
+                case '\\':
+                    os << "\\\\";
+                    break;
+                case '\b':
+                    os << "\\b";
+                    break;
+                case '\f':
+                    os << "\\f";
+                    break;
+                case '\n':
+                    os << "\\n";
+                    break;
+                case '\r':
+                    os << "\\r";
+                    break;
+                case '\t':
+                    os << "\\t";
+                    break;
+                default:
+                    if (c < 0x20) {
+                        os << "\\u"
+                           << std::hex << std::uppercase << std::setw(4) << std::setfill('0')
+                           << static_cast<unsigned int>(c)
+                           << std::dec << std::nouppercase;
+                    } else {
+                        os << c;
+                    }
+                    break;
+            }
+        }
+        os << '"';
+    }
+
     void writeTerminalValue(std::ostream& os, const Token& token) {
         switch (token.getType()) {
             case STRING:
-                os << '"' << token.getLexeme() << '"';
+                writeEscaped(os, token.getLexeme());
                 break;
             case NUMBER:
                 os << token.getLexeme();
@@ -136,7 +177,8 @@ void ObjectNode::toJson(std::ostream& os, int indent) const {
         }
         first = false;
         writeIndent(os, indent + 1);
-        os << '"' << k << "\": ";
+        writeEscaped(os, k);
+        os << ": ";
         v->toJson(os, indent + 1);
     }
     if (!members.empty()) {

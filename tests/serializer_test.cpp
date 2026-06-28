@@ -32,3 +32,16 @@ TEST_F(SerializerTest, NestedObjectUsesInlineBraces) {
     EXPECT_NE(json.find("\"meta\": {"), std::string::npos);
     EXPECT_NE(json.find("\"version\": \"1.0\""), std::string::npos);
 }
+
+TEST_F(SerializerTest, ReEscapesSpecialCharacters) {
+    auto root = parse(R"({"text": "a\"b\\c\nd"})");
+    std::ostringstream out;
+    root->toJson(out);
+    const std::string json = out.str();
+    EXPECT_NE(json.find(R"("text": "a\"b\\c\nd")"), std::string::npos);
+
+    Scanner scanner(json);
+    scanner.scanTokens();
+    Parser parser(scanner.getTokens());
+    EXPECT_NO_THROW(parser.parse());
+}
