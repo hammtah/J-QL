@@ -1,4 +1,5 @@
 #include <vector>
+#include <limits>
 #include "QueryParser.h"
 #include "../Error.h"
 #include <string>
@@ -46,6 +47,20 @@ void QueryParser::error(std::string msg) {
     throw QueryError(peek(), msg);
 }
 
+int QueryParser::parseArrayIndex(const std::string& lexeme) {
+    size_t pos = 0;
+    long long value = 0;
+    try {
+        value = std::stoll(lexeme, &pos);
+    } catch (const std::exception&) {
+        error("invalid array index");
+    }
+    if (pos != lexeme.size() || value < 0 || value > std::numeric_limits<int>::max()) {
+        error("invalid array index");
+    }
+    return static_cast<int>(value);
+}
+
 QueryParser::QueryParser(std::vector<QueryToken> _tokens) : tokens(std::move(_tokens)) {}
 
 Query QueryParser::parse(bool allowIncomplete) {
@@ -55,7 +70,7 @@ Query QueryParser::parse(bool allowIncomplete) {
             q.insert(std::make_unique<FieldStep>(previous().getLexeme()));
         } else if (match(QueryTokenType::QLBRACKET)) {
             if (match(QueryTokenType::QNUMBER)) {
-                q.insert(std::make_unique<ArrayIndexStep>(std::stoi(previous().getLexeme())));
+                q.insert(std::make_unique<ArrayIndexStep>(parseArrayIndex(previous().getLexeme())));
             } else if (match(QueryTokenType::QSTRING)) {
                 q.insert(std::make_unique<ObjectIndexStep>(previous().getLexeme()));
             } else if (match(QueryTokenType::QSTAR)) {

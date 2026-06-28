@@ -28,6 +28,7 @@ bool check(QueryTokenType type) ;
 //Triggers error if the given token does not match the current one
 void consume(QueryTokenType t, std::string msg) ;
 void error(std::string msg) ;
+int parseArrayIndex(const std::string& lexeme);
 public:
     QueryParser(std::vector<QueryToken> _tokens);
     Query parse(bool allowIncomplete = false);

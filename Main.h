@@ -92,7 +92,11 @@ class Main {
             if (value.empty()) {
                 return -1;
             }
-            return std::stoi(value);
+            try {
+                return std::stoi(value);
+            } catch (const std::exception&) {
+                throw std::runtime_error("Invalid depth: expected a number");
+            }
         };
 
         if (input == "structure" || input == "tree") {
@@ -142,8 +146,8 @@ public:
             if (!evaluate(query)) {
                 return 1;
             }
-        } catch (Error& e) {
-            std::cout << e.getMsg() << std::endl;
+        } catch (const std::exception& e) {
+            std::cout << e.what() << std::endl;
             return 1;
         }
         return Error::errors > errorsBefore ? 1 : 0;
@@ -162,14 +166,14 @@ public:
             if (input == "exit") {
                 return 0;
             }
-            if (handleMetaCommand(input)) {
-                rx.history_add(input);
-                continue;
-            }
             try {
+                if (handleMetaCommand(input)) {
+                    rx.history_add(input);
+                    continue;
+                }
                 evaluate(input);
-            } catch (Error& e) {
-                std::cout << e.getMsg() << std::endl;
+            } catch (const std::exception& e) {
+                std::cout << e.what() << std::endl;
             }
             rx.history_add(input);
         }

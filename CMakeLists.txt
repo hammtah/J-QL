@@ -60,6 +60,7 @@ add_executable(json_parser_tests
         tests/serializer_test.cpp
         tests/autocomplete_test.cpp
         tests/structure_tree_test.cpp
+        tests/query_parser_test.cpp
 )
 
 target_link_libraries(json_parser_tests PRIVATE json_parser_lib GTest::gtest_main)
