@@ -1,102 +1,81 @@
-//
-// Created by taha on 1/12/26.
-//
-
 #ifndef JSON_PARSER_AUTOCOMPLETE_H
 #define JSON_PARSER_AUTOCOMPLETE_H
-#include <numeric>
+
 #include <string>
 #include <vector>
+#include <unordered_set>
 
 #include "../json/AstNodes.h"
-#include <vector>
-#include<unordered_set>
+#include "../Query/Evaluator.h"
+#include "../Query/QueryParser.h"
+#include "../Query/QueryScanner.h"
 
 class Autocomplete {
-    //get suggestions based on the uncompleted word and the type of it's parent(object, array..)
-    std::vector<SuggestionDTO> getSuggestions(std::string input, NodeSet* result, std::vector<QueryToken> tokens) {
+    std::vector<SuggestionDTO> getSuggestions(const NodeSet& result, const std::vector<QueryToken>& tokens) {
         std::vector<SuggestionDTO> suggestions;
-        //Get last element -1 because the last token is always EOF
-        auto beforeLast = tokens.at(tokens.size()-2);//uncompleted word
-        auto beforeBeforeLast = tokens.at(tokens.size()-3);//delimiter
-        std::unordered_set<std::string> seen;
+        if (tokens.size() < 2) {
+            return suggestions;
+        }
 
-        if (beforeBeforeLast.getLexeme() == "." || beforeBeforeLast.getLexeme() == "[\"") {
+        std::unordered_set<std::string> seen;
+        auto collectFields = [&]() {
             std::vector<SuggestionDTO> fields;
-            //Get all fields
-            for (auto r: *result) {
-                auto suggestionsDTO = r->getObject()->getSuggestions();
-                //Insert the suggestion if it does not exist
-                for (const auto& dto : suggestionsDTO) {
-                    if (seen.insert(dto.suggestion).second) {//field does not exist
+            for (auto* node : result) {
+                if (node == nullptr || node->getObject() == nullptr) {
+                    continue;
+                }
+                for (const auto& dto : node->getObject()->getSuggestions()) {
+                    if (seen.insert(dto.suggestion).second) {
                         fields.push_back(dto);
                     }
                 }
             }
-            //Get matching field
-            for (auto f: fields) {
-                if (f.suggestion.starts_with(beforeLast.getLexeme())) {
-                    suggestions.push_back(f);
-                }
-            }
+            return fields;
+        };
+
+        if (tokens.size() < 3) {
+            return collectFields();
         }
-        // else if (beforeBeforeLast.getLexeme() == "[") {
-        // }
-        // else if (is_digits(beforeLast.getLexeme())) {
-            // suggestions.push_back("]");
-        // }else if (beforeLast.getLexeme() == "\"") {
-        //     suggestions.push_back("]");
-        // }
-        //get suggestions for a normal word (without delimiters) so there are no string matching
-        else {
+
+        const auto& beforeLast = tokens.at(tokens.size() - 2);
+        const auto& beforeBeforeLast = tokens.at(tokens.size() - 3);
+
+        if (beforeBeforeLast.getLexeme() == "." || beforeBeforeLast.getLexeme() == "[") {
             std::vector<SuggestionDTO> fields;
-            //Get all fields
-            for (auto r: *result) {
-                if (r->getObject() != nullptr) {
-                    // auto keys = r->getObject()->getMembersKeys();
-                    // fields.insert(fields.end(), keys.begin(), keys.end());
-                    auto suggestionsDTO = r->getObject()->getSuggestions();
-                    // fields.insert(fields.end(), suggestionsDTO.begin(), suggestionsDTO.end());
-                    for (const auto& dto : suggestionsDTO) {
-                        if (seen.insert(dto.suggestion).second) {//field does not exist
-                            fields.push_back(dto);
-                        }
+            for (auto* node : result) {
+                if (node == nullptr || node->getObject() == nullptr) {
+                    continue;
+                }
+                for (const auto& dto : node->getObject()->getSuggestions()) {
+                    if (seen.insert(dto.suggestion).second) {
+                        fields.push_back(dto);
                     }
                 }
             }
-            suggestions = fields;
+            for (const auto& field : fields) {
+                if (field.suggestion.starts_with(beforeLast.getLexeme())) {
+                    suggestions.push_back(field);
+                }
+            }
+        } else {
+            suggestions = collectFields();
         }
         return suggestions;
-    }// startPos
+    }
 
 public:
-    NodeSet* eval(std::string input, AstNode* root) {
+    std::vector<SuggestionDTO> suggest(const std::string& input, AstNode* root) {
         QueryScanner qs(input);
         qs.scanTokens();
-        QueryParser qp(qs.getTokens());
+        auto tokens = qs.getTokens();
+        QueryParser qp(tokens);
         auto query = qp.parse();
-        std::unique_ptr<IQueryEvaluator> qe = std::make_unique<DefaultQueryEvaluator>();
-        auto a = qe->evaluate(query, root);
-        return a;
+        SuggestionQueryEvaluator evaluator;
+        NodeSet result = evaluator.evaluate(query, root);
+        return getSuggestions(result, tokens);
     }
-    //parse the query and get suggestions
-    std::vector<SuggestionDTO> suggest(std::string input, AstNode* root) {
-            //Parse & Evaluate Query
-            QueryScanner qs(input);
-            qs.scanTokens();
-            auto tokens = qs.getTokens();
-            QueryParser qp(tokens);
-            auto query = qp.parse();
-            std::unique_ptr<IQueryEvaluator> qe = std::make_unique<SuggestionQueryEvaluator>();
-            auto result = qe->evaluate(query, root);
-            //Get suggestions
-            auto suggestions = getSuggestions(input, result, tokens);
-            // for (auto s:suggestions) {
-            //     std::cout << s << std::endl;
-            // }
-            return suggestions;
-        }
-
 };
 
 #endif //JSON_PARSER_AUTOCOMPLETE_H
+
+//#endif //JSON_PARSER_AUTOCOMPLETE_H
