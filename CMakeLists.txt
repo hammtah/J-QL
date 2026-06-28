@@ -11,6 +11,7 @@ add_library(json_parser_lib STATIC
         Query/QueryNodes.cpp
         Query/QueryParser.cpp
         Query/QueryScanner.cpp
+        cmd/StructureTree.cpp
 )
 
 target_include_directories(json_parser_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -58,6 +59,7 @@ add_executable(json_parser_tests
         tests/regression_test.cpp
         tests/serializer_test.cpp
         tests/autocomplete_test.cpp
+        tests/structure_tree_test.cpp
 )
 
 target_link_libraries(json_parser_tests PRIVATE json_parser_lib GTest::gtest_main)

@@ -11,6 +11,7 @@
 #include "Query/QueryParser.h"
 #include "Query/QueryScanner.h"
 #include "cmd/Autocomplete.h"
+#include "cmd/StructureTree.h"
 #include "Error.h"
 #include <replxx.hxx>
 
@@ -66,6 +67,8 @@ class Main {
             << "  chain steps     e.g. players[0].player or [*].id\n"
             << "\nMeta-commands:\n"
             << "  print, .        dump the loaded JSON tree\n"
+            << "  structure, tree show navigable structure (folder tree)\n"
+            << "                  optional depth: structure 3\n"
             << "  help            show this help\n"
             << "  clear           clear the screen\n"
             << "  exit            quit the REPL\n";
@@ -78,9 +81,43 @@ class Main {
         }
     }
 
+    void printStructure(int maxDepth = -1) const {
+        if (root) {
+            StructureTree::print(root.get(), std::cout, maxDepth);
+        }
+    }
+
+    bool tryStructureCommand(const std::string& input) {
+        const auto parseDepth = [](const std::string& value) -> int {
+            if (value.empty()) {
+                return -1;
+            }
+            return std::stoi(value);
+        };
+
+        if (input == "structure" || input == "tree") {
+            printStructure();
+            return true;
+        }
+        const std::string structurePrefix = "structure ";
+        const std::string treePrefix = "tree ";
+        if (input.starts_with(structurePrefix)) {
+            printStructure(parseDepth(input.substr(structurePrefix.size())));
+            return true;
+        }
+        if (input.starts_with(treePrefix)) {
+            printStructure(parseDepth(input.substr(treePrefix.size())));
+            return true;
+        }
+        return false;
+    }
+
     bool handleMetaCommand(const std::string& input) {
         if (input == "print" || input == ".") {
             printTree();
+            return true;
+        }
+        if (tryStructureCommand(input)) {
             return true;
         }
         if (input == "help") {
