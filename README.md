@@ -9,11 +9,27 @@ This project is a small command-line JSON parser and interactive REPL that reads
 Usage
 -----
 
+Interactive REPL:
+
 ```bash
 ./json_parser path/to/file.json
 ```
 
-At the `json>` prompt, type `exit` to quit.
+One-shot query (scripting / piping):
+
+```bash
+./json_parser path/to/file.json -q 'players[0].player'
+```
+
+At the `json>` prompt, type `help` for commands or `exit` to quit.
+
+REPL meta-commands
+------------------
+
+- `print` or `.` — dump the loaded JSON tree
+- `help` — show query syntax and meta-commands
+- `clear` — clear the screen
+- `exit` — quit
 
 Supported inputs
 ----------------
@@ -29,9 +45,9 @@ Supported inputs
 Examples
 --------
 
-- `[0].name` — print the `name` field of the first element (if the root is an array).
-- `[*].id` — print the `id` of every object in the root array.
-- `[0]["meta"].version` — access a nested property using a string key.
+- `players[0].player` — print the first player's name (when root is an object).
+- `players[*].player` — print every player name.
+- `players[0]["meta"].version` — access a nested property using a string key.
 
 Building and testing
 --------------------
@@ -46,5 +62,5 @@ ctest --test-dir build
 Notes
 -----
 
-- Autocomplete suggestions are provided in the REPL (powered by `replxx`) and use the parsed AST to suggest valid field names and tokens.
+- Autocomplete suggests object fields, array indices, and string keys based on the loaded AST.
 - A multi-stage `Dockerfile` is included for containerized builds and runs.

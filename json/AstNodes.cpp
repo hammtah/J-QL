@@ -1,34 +1,44 @@
 #include "AstNodes.h"
+#include <algorithm>
 
 namespace {
-    void printTerminalValue(const Token& token) {
+    void writeIndent(std::ostream& os, int indent) {
+        for (int i = 0; i < indent; i++) {
+            os << "  ";
+        }
+    }
+
+    void writeTerminalValue(std::ostream& os, const Token& token) {
         switch (token.getType()) {
             case STRING:
-                std::cout << '"' << token.getLexeme() << '"';
+                os << '"' << token.getLexeme() << '"';
                 break;
             case NUMBER:
-                std::cout << token.getLexeme();
+                os << token.getLexeme();
                 break;
             case TRUE:
-                std::cout << "true";
+                os << "true";
                 break;
             case FALSE:
-                std::cout << "false";
+                os << "false";
                 break;
             case NIL:
-                std::cout << "null";
+                os << "null";
                 break;
             default:
-                std::cout << token.getLexeme();
+                os << token.getLexeme();
                 break;
         }
     }
 }
 
+void AstNode::show(int indent) const {
+    toJson(std::cout, indent);
+    std::cout << '\n';
+}
+
 void AstNode::printIndent(int indent) {
-    for (int i = 0; i < indent; i++) {
-        std::cout << "  ";
-    }
+    writeIndent(std::cout, indent);
 }
 
 AstNode* AstNode::getElement(int index) { return nullptr; }
@@ -68,22 +78,25 @@ int ValueNode::getKind() {
     return k;
 }
 
-void ValueNode::show(int indent) const {
+void ValueNode::toJson(std::ostream& os, int indent) const {
     switch (k) {
         case TERMINAL:
-            printIndent(indent);
-            printTerminalValue(value);
-            std::cout << '\n';
+            writeTerminalValue(os, value);
             break;
         case OBJECT:
-            object->show(indent);
+            object->toJson(os, indent);
             break;
         case ARRAY:
-            array->show(indent);
+            array->toJson(os, indent);
             break;
         default:
             break;
     }
+}
+
+void ValueNode::show(int indent) const {
+    toJson(std::cout, indent);
+    std::cout << '\n';
 }
 
 ObjectNode::ObjectNode(std::unordered_map<std::string, std::unique_ptr<ValueNode>> _members)
@@ -114,39 +127,55 @@ std::unordered_map<std::string, ValueNode*> ObjectNode::getMembers() {
     return result;
 }
 
-void ObjectNode::show(int indent) const {
-    std::cout << "{\n";
+void ObjectNode::toJson(std::ostream& os, int indent) const {
+    os << "{\n";
     bool first = true;
     for (const auto& [k, v] : members) {
         if (!first) {
-            std::cout << ",\n";
+            os << ",\n";
         }
         first = false;
-        printIndent(indent + 1);
-        std::cout << '"' << k << "\": ";
-        if (v->getKind() == TERMINAL) {
-            printTerminalValue(v->getToken());
-        } else {
-            std::cout << '\n';
-            v->show(indent + 1);
-        }
+        writeIndent(os, indent + 1);
+        os << '"' << k << "\": ";
+        v->toJson(os, indent + 1);
     }
     if (!members.empty()) {
-        std::cout << '\n';
+        os << '\n';
     }
-    printIndent(indent);
-    std::cout << "}\n";
+    writeIndent(os, indent);
+    os << '}';
+}
+
+void ObjectNode::show(int indent) const {
+    toJson(std::cout, indent);
+    std::cout << '\n';
 }
 
 int ObjectNode::getKind() {
     return OBJECT;
 }
 
-std::vector<SuggestionDTO> ObjectNode::getSuggestions() {
+std::vector<SuggestionDTO> ObjectNode::getSuggestions() const {
     std::vector<SuggestionDTO> suggs;
     for (const auto& [k, v] : members) {
         SuggestionDTO dto;
         dto.suggestion = k;
+        dto.type = static_cast<AstNode::Kind>(v->getKind());
+        if (v->getKind() == AstNode::ARRAY) {
+            dto.numberOfElements = static_cast<int>(v->getArray()->getElements().size());
+        } else if (v->getKind() == AstNode::OBJECT) {
+            dto.numberOfElements = static_cast<int>(v->getObject()->getMembers().size());
+        }
+        suggs.push_back(dto);
+    }
+    return suggs;
+}
+
+std::vector<SuggestionDTO> ObjectNode::getStringKeySuggestions() const {
+    std::vector<SuggestionDTO> suggs;
+    for (const auto& [k, v] : members) {
+        SuggestionDTO dto;
+        dto.suggestion = "[\"" + k + "\"]";
         dto.type = static_cast<AstNode::Kind>(v->getKind());
         if (v->getKind() == AstNode::ARRAY) {
             dto.numberOfElements = static_cast<int>(v->getArray()->getElements().size());
@@ -177,26 +206,40 @@ std::vector<ValueNode*> ArrayNode::getElements() {
     return result;
 }
 
-void ArrayNode::show(int indent) const {
-    std::cout << "[\n";
+std::vector<SuggestionDTO> ArrayNode::getIndexSuggestions(int maxCount) const {
+    std::vector<SuggestionDTO> suggs;
+    const int count = static_cast<int>(std::min(elements.size(), static_cast<size_t>(maxCount)));
+    for (int i = 0; i < count; i++) {
+        SuggestionDTO dto;
+        dto.suggestion = "[" + std::to_string(i) + "]";
+        dto.type = static_cast<AstNode::Kind>(elements[static_cast<size_t>(i)]->getKind());
+        dto.numberOfElements = 0;
+        suggs.push_back(dto);
+    }
+    return suggs;
+}
+
+void ArrayNode::toJson(std::ostream& os, int indent) const {
+    os << "[\n";
     bool first = true;
     for (const auto& element : elements) {
         if (!first) {
-            std::cout << ",\n";
+            os << ",\n";
         }
         first = false;
-        if (element->getKind() == TERMINAL) {
-            printIndent(indent + 1);
-            printTerminalValue(element->getToken());
-        } else {
-            element->show(indent + 1);
-        }
+        writeIndent(os, indent + 1);
+        element->toJson(os, indent + 1);
     }
     if (!elements.empty()) {
-        std::cout << '\n';
+        os << '\n';
     }
-    printIndent(indent);
-    std::cout << "]\n";
+    writeIndent(os, indent);
+    os << ']';
+}
+
+void ArrayNode::show(int indent) const {
+    toJson(std::cout, indent);
+    std::cout << '\n';
 }
 
 int ArrayNode::getKind() {

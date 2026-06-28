@@ -73,6 +73,10 @@ void QueryScanner::parseString() {
     }
 
     if (isEnd()) {
+        if (lenient) {
+            addToken(QueryTokenType::QSTRING, value);
+            return;
+        }
         error("unterminated string");
     }
 
@@ -167,7 +171,8 @@ void QueryScanner::scanToken() {
 
 QueryScanner::QueryScanner(std::string _text) : text(std::move(_text)) {}
 
-void QueryScanner::scanTokens() {
+void QueryScanner::scanTokens(bool allowIncomplete) {
+    lenient = allowIncomplete;
     while (!isEnd()) {
         start = current;
         scanToken();

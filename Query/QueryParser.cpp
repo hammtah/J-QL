@@ -48,7 +48,7 @@ void QueryParser::error(std::string msg) {
 
 QueryParser::QueryParser(std::vector<QueryToken> _tokens) : tokens(std::move(_tokens)) {}
 
-Query QueryParser::parse() {
+Query QueryParser::parse(bool allowIncomplete) {
     Query q;
     while (!isEnd()) {
         if (match(QueryTokenType::QIDENTIFIER)) {
@@ -60,10 +60,14 @@ Query QueryParser::parse() {
                 q.insert(std::make_unique<ObjectIndexStep>(previous().getLexeme()));
             } else if (match(QueryTokenType::QSTAR)) {
                 q.insert(std::make_unique<ArrayAllStep>());
-            } else {
+            } else if (!allowIncomplete) {
                 error("Expected number, string, or * inside [");
             }
-            consume(QueryTokenType::QRBRACKET, "Expected ]");
+            if (check(QueryTokenType::QRBRACKET)) {
+                consume(QueryTokenType::QRBRACKET, "Expected ]");
+            } else if (!allowIncomplete) {
+                consume(QueryTokenType::QRBRACKET, "Expected ]");
+            }
         } else if (match(QueryTokenType::QDOT)) {
             q.insert(std::make_unique<ObjectIndexStep>(""));
         } else {

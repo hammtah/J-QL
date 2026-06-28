@@ -45,23 +45,71 @@ class Main {
         configureReplxx();
     }
 
-    void evaluateMain(const std::string& line) {
-        try {
-            QueryScanner qs(line);
-            qs.scanTokens();
-            auto tokens = qs.getTokens();
-            QueryParser qp(tokens);
-            auto query = qp.parse();
-            DefaultQueryEvaluator evaluator;
-            evaluator.evaluate(query, root.get());
-        } catch (Error& e) {
-            std::cout << e.getMsg() << std::endl;
+    bool evaluate(const std::string& line) {
+        QueryScanner qs(line);
+        qs.scanTokens();
+        auto tokens = qs.getTokens();
+        QueryParser qp(tokens);
+        auto query = qp.parse();
+        DefaultQueryEvaluator evaluator;
+        evaluator.evaluate(query, root.get());
+        return true;
+    }
+
+    void printHelp() const {
+        std::cout
+            << "Query syntax:\n"
+            << "  field           access object member by name\n"
+            << "  [0]             array index\n"
+            << "  [*]             all array elements\n"
+            << "  [\"key\"]         object member by string key\n"
+            << "  chain steps     e.g. players[0].player or [*].id\n"
+            << "\nMeta-commands:\n"
+            << "  print, .        dump the loaded JSON tree\n"
+            << "  help            show this help\n"
+            << "  clear           clear the screen\n"
+            << "  exit            quit the REPL\n";
+    }
+
+    void printTree() const {
+        if (root) {
+            root->toJson(std::cout);
+            std::cout << '\n';
         }
+    }
+
+    bool handleMetaCommand(const std::string& input) {
+        if (input == "print" || input == ".") {
+            printTree();
+            return true;
+        }
+        if (input == "help") {
+            printHelp();
+            return true;
+        }
+        if (input == "clear") {
+            rx.clear_screen();
+            return true;
+        }
+        return false;
     }
 
 public:
     explicit Main(const std::string& inputPath) : path(inputPath), r(path) {
         bootstrap();
+    }
+
+    int runOnce(const std::string& query) {
+        const int errorsBefore = Error::errors;
+        try {
+            if (!evaluate(query)) {
+                return 1;
+            }
+        } catch (Error& e) {
+            std::cout << e.getMsg() << std::endl;
+            return 1;
+        }
+        return Error::errors > errorsBefore ? 1 : 0;
     }
 
     int main() {
@@ -77,7 +125,15 @@ public:
             if (input == "exit") {
                 return 0;
             }
-            evaluateMain(input);
+            if (handleMetaCommand(input)) {
+                rx.history_add(input);
+                continue;
+            }
+            try {
+                evaluate(input);
+            } catch (Error& e) {
+                std::cout << e.getMsg() << std::endl;
+            }
             rx.history_add(input);
         }
     }

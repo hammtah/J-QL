@@ -30,7 +30,7 @@ void consume(QueryTokenType t, std::string msg) ;
 void error(std::string msg) ;
 public:
     QueryParser(std::vector<QueryToken> _tokens);
-    Query parse();
+    Query parse(bool allowIncomplete = false);
 
 };
 #endif //JSON_PARSER_QUERYPARSER_H

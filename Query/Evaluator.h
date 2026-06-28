@@ -21,7 +21,8 @@ public:
         NodeSet result = q.apply(input);
         for (auto* node : result) {
             if (node) {
-                node->show();
+                node->toJson(std::cout);
+                std::cout << '\n';
             }
         }
         return result;

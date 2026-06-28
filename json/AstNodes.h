@@ -4,6 +4,7 @@
 #include "../cmd/SuggestionDTO.h"
 #include "Token.h"
 #include <memory>
+#include <ostream>
 #include <vector>
 #include <unordered_map>
 #include <iostream>
@@ -15,7 +16,8 @@ class AstNode {
 public:
     enum Kind { OBJECT, ARRAY, TERMINAL, NOTHING };
     virtual ~AstNode() = default;
-    virtual void show(int indent = 0) const = 0;
+    virtual void toJson(std::ostream& os, int indent = 0) const = 0;
+    virtual void show(int indent = 0) const;
     static void printIndent(int indent);
     virtual AstNode* getElement(int index);
     virtual AstNode* getMember(std::string key);
@@ -38,6 +40,7 @@ public:
     void setArrayNode(std::unique_ptr<ArrayNode> _a);
     void setToken(const Token& _t);
     int getKind() override;
+    void toJson(std::ostream& os, int indent = 0) const override;
     void show(int indent = 0) const override;
     const Token& getToken() const { return value; }
 };
@@ -50,7 +53,9 @@ public:
     std::vector<std::string> getMembersKeys();
     std::unordered_map<std::string, ValueNode*> getMembers();
     int getKind() override;
-    std::vector<SuggestionDTO> getSuggestions();
+    std::vector<SuggestionDTO> getSuggestions() const;
+    std::vector<SuggestionDTO> getStringKeySuggestions() const;
+    void toJson(std::ostream& os, int indent = 0) const override;
     void show(int indent = 0) const override;
 };
 
@@ -60,6 +65,8 @@ public:
     explicit ArrayNode(std::vector<std::unique_ptr<ValueNode>> _elements);
     AstNode* getElement(int index) override;
     std::vector<ValueNode*> getElements();
+    std::vector<SuggestionDTO> getIndexSuggestions(int maxCount = 20) const;
+    void toJson(std::ostream& os, int indent = 0) const override;
     void show(int indent) const override;
     int getKind() override;
 };
