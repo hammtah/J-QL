@@ -33,10 +33,11 @@ class QueryScanner {
     void parseNumber();
     void parseIdentifier();
     void scanToken();
+    bool lenient = false;
 
 public:
     explicit QueryScanner(std::string _text);
-    void scanTokens();
+    void scanTokens(bool allowIncomplete = false);
     const std::vector<QueryToken>& getTokens() const;
     void printTokens() const ;
 };
