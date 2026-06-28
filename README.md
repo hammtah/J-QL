@@ -1,66 +1,119 @@
-json-parser
-===========
+# json-parser
 
-Purpose
--------
+A small command-line JSON explorer with a path-based query language (jq-lite). Load a JSON file, inspect its shape, and pull out values interactively or from scripts.
 
-This project is a small command-line JSON parser and interactive REPL that reads a JSON file, builds an in-memory AST, and lets you explore and query the data using a compact query language. It bootstraps by loading a JSON file passed on the command line, tokenizing and parsing it, then starts a `json>` prompt with autocomplete support. Query results are printed to stdout.
+## Quick start
 
-Usage
------
+```bash
+cmake -S . -B build
+cmake --build build
+./build/json_parser mine.json
+```
 
-Interactive REPL:
+At the `json>` prompt:
+
+```
+json> structure 2
+json> players[0].player
+json> players[*].player
+json> help
+json> exit
+```
+
+## Usage
+
+### Interactive REPL
 
 ```bash
 ./json_parser path/to/file.json
 ```
 
-One-shot query (scripting / piping):
+- Type a **query** to print matching values as JSON.
+- Type a **meta-command** (`help`, `print`, `structure`, …) for REPL actions.
+- Press **Tab** for autocomplete (fields, array indices, string keys).
+- Use **Up/Down** for history.
+- Invalid queries print an error and the REPL keeps running.
+
+### One-shot mode (`-q`)
+
+Run a single query and exit — useful for scripts and pipes:
 
 ```bash
-./json_parser path/to/file.json -q 'players[0].player'
+./json_parser mine.json -q 'players[0].player'
+./json_parser mine.json -q 'players[*].inventory[*].item'
 ```
 
-At the `json>` prompt, type `help` for commands or `exit` to quit.
+Exit code is non-zero if the query fails.
 
-REPL meta-commands
-------------------
+## REPL meta-commands
 
-- `print` or `.` — dump the loaded JSON tree
-- `help` — show query syntax and meta-commands
-- `clear` — clear the screen
-- `exit` — quit
+| Command | Description |
+|---------|-------------|
+| `help` | Show query syntax and commands |
+| `print` or `.` | Dump the full loaded JSON |
+| `structure` or `tree` | Folder-tree view of the file (keys, types, counts) |
+| `structure 3` or `tree 3` | Same, but limit depth (handy for large files) |
+| `clear` | Clear the screen |
+| `exit` | Quit |
 
-Supported inputs
-----------------
+The structure view uses colors: **blue** `{n}` for objects, **green** `[n]` for arrays, and dimmed previews for leaf values.
 
-- JSON input files (UTF-8) containing objects, arrays, strings, numbers, booleans (`true`/`false`) and `null`.
-- Interactive queries entered at the `json>` prompt. The query language supports:
-  - Field access by name (identifiers): e.g. `name` or `.name` (dot-chaining).
-  - Array indexing: `[0]` to select the first element.
-  - Array wildcard: `[*]` to select all elements of an array.
-  - String-key access: `["key"]` to access object properties using string literals.
-  - Chaining of steps: e.g. `[0].name`, `[*].id`, or `[0]["nested"].value`.
+## Query language
 
-Examples
---------
+Queries are a chain of steps applied left to right:
 
-- `players[0].player` — print the first player's name (when root is an object).
-- `players[*].player` — print every player name.
-- `players[0]["meta"].version` — access a nested property using a string key.
+| Step | Example | Meaning |
+|------|---------|---------|
+| Field | `players` | Object member by name |
+| Dot + field | `.player` | Same (dot is optional between steps) |
+| Array index | `[0]` | Element at index |
+| Array wildcard | `[*]` | Every element |
+| String key | `["meta"]` | Object member by string key |
 
-Building and testing
---------------------
+**Examples** (using `mine.json`):
+
+```text
+players                          # the players array
+players[0]                       # first player object
+players[0].player                # "Steve"
+players[0].location              # location object
+players[0].inventory[0].item     # "Diamond Sword"
+players[*].player                # all player names
+players[0]["settings"].gamemode  # string-key access
+```
+
+Each matching value is printed as valid JSON on its own line.
+
+## Autocomplete
+
+While typing a query, press **Tab** to see suggestions based on the loaded file:
+
+- Object fields after `.` or at the start of a step
+- Array indices after `[`
+- String keys inside `["…"]`
+
+Suggestions show type hints (e.g. `players[3]`, `inventory{8}`) and colors for objects vs arrays.
+
+## Building and testing
 
 ```bash
 cmake -S . -B build
 cmake --build build
 ctest --test-dir build
-./build/json_parser mine.json
 ```
 
-Notes
------
+Requires **C++20**, **CMake**, and **replxx** (for the REPL). See `CMakeLists.txt` for how replxx is located.
 
-- Autocomplete suggests object fields, array indices, and string keys based on the loaded AST.
-- A multi-stage `Dockerfile` is included for containerized builds and runs.
+## Docker
+
+A multi-stage `Dockerfile` is included for containerized builds.
+
+## Project layout
+
+| Path | Role |
+|------|------|
+| `json/` | JSON scanner, parser, AST, serializer |
+| `Query/` | Query scanner, parser, evaluator |
+| `cmd/` | Autocomplete, structure tree |
+| `tests/` | GoogleTest suite |
+| `mine.json` | Sample file for trying queries |
