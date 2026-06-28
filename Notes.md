@@ -127,3 +127,5 @@ Input:
 - cursor position
 Output:
 - list of possible completions
+---
+Containers run as root so it's better to create a normal user and run the program as that user. 

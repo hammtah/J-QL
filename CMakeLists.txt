@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.0)
+cmake_minimum_required(VERSION 3.29)
 project(json_parser)
 # Find the installed replxx package
 #find_package(replxx.hxx REQUIRED)

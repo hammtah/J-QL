@@ -83,6 +83,9 @@ public:
         while (true) {
             char const* line = rx.input("json> ");
             if (line && line[0] != '\0') {
+                if (line=="exit") {
+                    return 0;
+                }
                 evaluateMain(line);
                 // string input(line);
                 // if (!input.empty()) {
